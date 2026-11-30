@@ -1,4 +1,4 @@
-import cn.heartdiary.build.CommunityBuildPolicy
+import cn.heartdiary.buildlogic.CommunityBuildPolicy
 import java.net.URI
 
 plugins {

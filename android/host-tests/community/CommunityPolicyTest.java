@@ -1,4 +1,4 @@
-import cn.heartdiary.build.CommunityBuildPolicy;
+import cn.heartdiary.buildlogic.CommunityBuildPolicy;
 import cn.heartdiary.m1.lab.data.MemberNames;
 
 /** Runs the actual shared build/name policies without Gradle or the Android SDK. */
