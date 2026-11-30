@@ -1,0 +1,420 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "1d0beaa23f9dfbce72d4fdc297d4135a",
+    "entities": [
+      {
+        "tableName": "accounts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`accountKey` TEXT NOT NULL, `wrappedKey` TEXT NOT NULL, `deviceId` TEXT NOT NULL, `credentialCipher` TEXT NOT NULL, `tokenCipher` TEXT NOT NULL, `sessionGeneration` INTEGER NOT NULL, `datasetEpoch` TEXT NOT NULL, `authGeneration` TEXT NOT NULL, `authorized` INTEGER NOT NULL, PRIMARY KEY(`accountKey`))",
+        "fields": [
+          {
+            "fieldPath": "accountKey",
+            "columnName": "accountKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "wrappedKey",
+            "columnName": "wrappedKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceId",
+            "columnName": "deviceId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "credentialCipher",
+            "columnName": "credentialCipher",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "tokenCipher",
+            "columnName": "tokenCipher",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sessionGeneration",
+            "columnName": "sessionGeneration",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "datasetEpoch",
+            "columnName": "datasetEpoch",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "authGeneration",
+            "columnName": "authGeneration",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "authorized",
+            "columnName": "authorized",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "accountKey"
+          ]
+        }
+      },
+      {
+        "tableName": "active_scope",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`singleton` INTEGER NOT NULL, `accountKey` TEXT, `nonce` TEXT NOT NULL, PRIMARY KEY(`singleton`))",
+        "fields": [
+          {
+            "fieldPath": "singleton",
+            "columnName": "singleton",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountKey",
+            "columnName": "accountKey",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "nonce",
+            "columnName": "nonce",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "singleton"
+          ]
+        }
+      },
+      {
+        "tableName": "drafts",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`accountKey` TEXT NOT NULL, `draftId` TEXT NOT NULL, `contentCipher` TEXT NOT NULL, `localRevision` INTEGER NOT NULL, `remoteRevision` INTEGER, `createdAt` INTEGER NOT NULL, `lastAckRevision` INTEGER, `sourceDeviceId` TEXT, `sourceEpoch` TEXT, `photoSetManaged` INTEGER NOT NULL DEFAULT 0, `localOrderRevision` INTEGER NOT NULL DEFAULT 0, `remoteOrderRevision` INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(`accountKey`, `draftId`))",
+        "fields": [
+          {
+            "fieldPath": "accountKey",
+            "columnName": "accountKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draftId",
+            "columnName": "draftId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contentCipher",
+            "columnName": "contentCipher",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localRevision",
+            "columnName": "localRevision",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "remoteRevision",
+            "columnName": "remoteRevision",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastAckRevision",
+            "columnName": "lastAckRevision",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sourceDeviceId",
+            "columnName": "sourceDeviceId",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sourceEpoch",
+            "columnName": "sourceEpoch",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "photoSetManaged",
+            "columnName": "photoSetManaged",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "localOrderRevision",
+            "columnName": "localOrderRevision",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          },
+          {
+            "fieldPath": "remoteOrderRevision",
+            "columnName": "remoteOrderRevision",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "0"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "accountKey",
+            "draftId"
+          ]
+        }
+      },
+      {
+        "tableName": "outbox",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`operationId` TEXT NOT NULL, `accountKey` TEXT NOT NULL, `draftId` TEXT NOT NULL, `deviceId` TEXT NOT NULL, `datasetEpoch` TEXT NOT NULL, `expectedRevision` INTEGER, `submitRevision` INTEGER NOT NULL, `snapshotCipher` TEXT NOT NULL, `state` TEXT NOT NULL, `ackRemoteRevision` INTEGER, `contractVersion` INTEGER NOT NULL DEFAULT 1, PRIMARY KEY(`operationId`))",
+        "fields": [
+          {
+            "fieldPath": "operationId",
+            "columnName": "operationId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountKey",
+            "columnName": "accountKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draftId",
+            "columnName": "draftId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deviceId",
+            "columnName": "deviceId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "datasetEpoch",
+            "columnName": "datasetEpoch",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "expectedRevision",
+            "columnName": "expectedRevision",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "submitRevision",
+            "columnName": "submitRevision",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "snapshotCipher",
+            "columnName": "snapshotCipher",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "state",
+            "columnName": "state",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ackRemoteRevision",
+            "columnName": "ackRemoteRevision",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "contractVersion",
+            "columnName": "contractVersion",
+            "affinity": "INTEGER",
+            "notNull": true,
+            "defaultValue": "1"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "operationId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_outbox_accountKey_draftId",
+            "unique": false,
+            "columnNames": [
+              "accountKey",
+              "draftId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_outbox_accountKey_draftId` ON `${TABLE_NAME}` (`accountKey`, `draftId`)"
+          },
+          {
+            "name": "index_outbox_accountKey_draftId_submitRevision",
+            "unique": true,
+            "columnNames": [
+              "accountKey",
+              "draftId",
+              "submitRevision"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_outbox_accountKey_draftId_submitRevision` ON `${TABLE_NAME}` (`accountKey`, `draftId`, `submitRevision`)"
+          }
+        ]
+      },
+      {
+        "tableName": "remote_cache",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`accountKey` TEXT NOT NULL, `entryId` TEXT NOT NULL, `revision` INTEGER NOT NULL, `contentCipher` TEXT NOT NULL, PRIMARY KEY(`accountKey`, `entryId`))",
+        "fields": [
+          {
+            "fieldPath": "accountKey",
+            "columnName": "accountKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "entryId",
+            "columnName": "entryId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "revision",
+            "columnName": "revision",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "contentCipher",
+            "columnName": "contentCipher",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "accountKey",
+            "entryId"
+          ]
+        }
+      },
+      {
+        "tableName": "draft_attachments",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`attachmentId` TEXT NOT NULL, `accountKey` TEXT NOT NULL, `draftId` TEXT NOT NULL, `assetId` TEXT NOT NULL, `sortOrder` INTEGER, `metadataCipher` TEXT NOT NULL, `createdAt` INTEGER NOT NULL, PRIMARY KEY(`attachmentId`), FOREIGN KEY(`accountKey`, `draftId`) REFERENCES `drafts`(`accountKey`, `draftId`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "attachmentId",
+            "columnName": "attachmentId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountKey",
+            "columnName": "accountKey",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "draftId",
+            "columnName": "draftId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "assetId",
+            "columnName": "assetId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sortOrder",
+            "columnName": "sortOrder",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "metadataCipher",
+            "columnName": "metadataCipher",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "createdAt",
+            "columnName": "createdAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "attachmentId"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_draft_attachments_accountKey_draftId",
+            "unique": false,
+            "columnNames": [
+              "accountKey",
+              "draftId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_draft_attachments_accountKey_draftId` ON `${TABLE_NAME}` (`accountKey`, `draftId`)"
+          },
+          {
+            "name": "index_draft_attachments_accountKey_draftId_sortOrder",
+            "unique": true,
+            "columnNames": [
+              "accountKey",
+              "draftId",
+              "sortOrder"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_draft_attachments_accountKey_draftId_sortOrder` ON `${TABLE_NAME}` (`accountKey`, `draftId`, `sortOrder`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "drafts",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "accountKey",
+              "draftId"
+            ],
+            "referencedColumns": [
+              "accountKey",
+              "draftId"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '1d0beaa23f9dfbce72d4fdc297d4135a')"
+    ]
+  }
+}

@@ -1,0 +1,1526 @@
+{
+  "fixtures": [
+    {
+      "fixtureId": "arch01-draft-create",
+      "business": "private-drafts",
+      "input": {
+        "kind": "notes",
+        "draftId": "e3eebc5d-8b59-39f1-855a-789a36457878",
+        "check": "draft-put",
+        "mutation": {
+          "mutationId": "n1",
+          "parentMutationId": null,
+          "editedAt": 1799999999000,
+          "targetId": "note-arch01",
+          "state": "active",
+          "content": {
+            "body": {
+              "id": "note-arch01",
+              "text": "合成纸条",
+              "stickerId": "",
+              "businessDate": "2026-11-11",
+              "revision": null
+            },
+            "fileMimes": [],
+            "fileAssets": []
+          },
+          "attachments": []
+        },
+        "androidCheck": "form",
+        "expectedHead": "n1",
+        "expectedHistory": 1
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "同一纸条草稿的实际 Android 表单投影可应用，服务端创建首个修订。"
+    },
+    {
+      "fixtureId": "arch01-draft-revision",
+      "business": "private-drafts",
+      "input": {
+        "kind": "notes",
+        "draftId": "e3eebc5d-8b59-39f1-855a-789a36457878",
+        "check": "draft-put",
+        "seed": [
+          {
+            "mutationId": "n1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "note-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "id": "note-arch01",
+                "text": "合成纸条",
+                "stickerId": "",
+                "businessDate": "2026-11-11",
+                "revision": null
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "mutation": {
+          "mutationId": "n2",
+          "parentMutationId": "n1",
+          "editedAt": 1799999999500,
+          "targetId": "note-arch01",
+          "state": "active",
+          "content": {
+            "body": {
+              "id": "note-arch01",
+              "text": "合成纸条修订",
+              "stickerId": "",
+              "businessDate": "2026-11-11",
+              "revision": null
+            },
+            "fileMimes": [],
+            "fileAssets": []
+          },
+          "attachments": []
+        },
+        "androidCheck": "form",
+        "expectedHead": "n2",
+        "expectedHistory": 2
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "第二个修订关联 n1，成为 head 并保留首个修订。"
+    },
+    {
+      "fixtureId": "arch01-draft-same-mutation-retry",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "androidCheck": "frozen-retry",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "mutation": {
+          "mutationId": "m1",
+          "parentMutationId": null,
+          "editedAt": 1799999999000,
+          "targetId": "entry-arch01",
+          "state": "active",
+          "content": {
+            "body": {
+              "fields": {
+                "date": "2026-11-11",
+                "time": null,
+                "text": "Synthetic draft",
+                "why": "",
+                "mood": null,
+                "moodOptionId": null,
+                "stickerId": null,
+                "favorite": false,
+                "memorial": false
+              },
+              "sharedRevision": null,
+              "sharedOrderRevision": 0,
+              "createdAt": 1799999999000,
+              "photos": []
+            },
+            "fileMimes": [],
+            "fileAssets": []
+          },
+          "attachments": []
+        },
+        "expectedHead": "m1",
+        "expectedHistory": 1
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "相同 mutationId 及规范化请求重放，历史条数保持 1。幂等裁决由服务端执行。"
+    },
+    {
+      "fixtureId": "arch01-draft-changed-mutation-retry",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "mutation": {
+          "mutationId": "m1",
+          "parentMutationId": null,
+          "editedAt": 1799999999100,
+          "targetId": "entry-arch01",
+          "state": "active",
+          "content": {
+            "body": {
+              "fields": {
+                "date": "2026-11-11",
+                "time": null,
+                "text": "Synthetic draft",
+                "why": "",
+                "mood": null,
+                "moodOptionId": null,
+                "stickerId": null,
+                "favorite": false,
+                "memorial": false
+              },
+              "sharedRevision": null,
+              "sharedOrderRevision": 0,
+              "createdAt": 1799999999000,
+              "photos": []
+            },
+            "fileMimes": [],
+            "fileAssets": []
+          },
+          "attachments": []
+        }
+      },
+      "android": null,
+      "backend": "409:IDEMPOTENCY_MISMATCH",
+      "expected": {
+        "android": null,
+        "backend": "409:IDEMPOTENCY_MISMATCH"
+      },
+      "status": "unverified",
+      "notes": "相同 mutationId 携带不同请求哈希被拒绝。"
+    },
+    {
+      "fixtureId": "arch01-draft-bad-parent",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "mutation": {
+          "mutationId": "m1",
+          "parentMutationId": "invalid/parent",
+          "editedAt": 1799999999000,
+          "targetId": "entry-arch01",
+          "state": "active",
+          "content": {
+            "body": {
+              "fields": {
+                "date": "2026-11-11",
+                "time": null,
+                "text": "Synthetic draft",
+                "why": "",
+                "mood": null,
+                "moodOptionId": null,
+                "stickerId": null,
+                "favorite": false,
+                "memorial": false
+              },
+              "sharedRevision": null,
+              "sharedOrderRevision": 0,
+              "createdAt": 1799999999000,
+              "photos": []
+            },
+            "fileMimes": [],
+            "fileAssets": []
+          },
+          "attachments": []
+        }
+      },
+      "android": null,
+      "backend": "400:INVALID_DRAFT_MUTATION",
+      "expected": {
+        "android": null,
+        "backend": "400:INVALID_DRAFT_MUTATION"
+      },
+      "status": "unverified",
+      "notes": "非法父 ID 被拒绝。"
+    },
+    {
+      "fixtureId": "arch01-draft-self-parent",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "mutation": {
+          "mutationId": "m1",
+          "parentMutationId": "m1",
+          "editedAt": 1799999999000,
+          "targetId": "entry-arch01",
+          "state": "active",
+          "content": {
+            "body": {
+              "fields": {
+                "date": "2026-11-11",
+                "time": null,
+                "text": "Synthetic draft",
+                "why": "",
+                "mood": null,
+                "moodOptionId": null,
+                "stickerId": null,
+                "favorite": false,
+                "memorial": false
+              },
+              "sharedRevision": null,
+              "sharedOrderRevision": 0,
+              "createdAt": 1799999999000,
+              "photos": []
+            },
+            "fileMimes": [],
+            "fileAssets": []
+          },
+          "attachments": []
+        }
+      },
+      "android": null,
+      "backend": "400:INVALID_DRAFT_MUTATION",
+      "expected": {
+        "android": null,
+        "backend": "400:INVALID_DRAFT_MUTATION"
+      },
+      "status": "unverified",
+      "notes": "直接自引用不通过 mutation 校验。"
+    },
+    {
+      "fixtureId": "arch01-draft-unknown-parent",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "mutation": {
+          "mutationId": "m1",
+          "parentMutationId": "later-parent",
+          "editedAt": 1799999999000,
+          "targetId": "entry-arch01",
+          "state": "active",
+          "content": {
+            "body": {
+              "fields": {
+                "date": "2026-11-11",
+                "time": null,
+                "text": "Synthetic draft",
+                "why": "",
+                "mood": null,
+                "moodOptionId": null,
+                "stickerId": null,
+                "favorite": false,
+                "memorial": false
+              },
+              "sharedRevision": null,
+              "sharedOrderRevision": 0,
+              "createdAt": 1799999999000,
+              "photos": []
+            },
+            "fileMimes": [],
+            "fileAssets": []
+          },
+          "attachments": []
+        },
+        "expectedHead": "m1",
+        "expectedHistory": 1
+      },
+      "android": null,
+      "backend": "accepted",
+      "expected": {
+        "android": null,
+        "backend": "accepted"
+      },
+      "status": "unverified",
+      "notes": "语法有效但尚未到达的父 ID 可以保留。"
+    },
+    {
+      "fixtureId": "arch01-draft-ancestry-cycle",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": "m2",
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "mutation": {
+          "mutationId": "m2",
+          "parentMutationId": "m1",
+          "editedAt": 1799999999500,
+          "targetId": "entry-arch01",
+          "state": "active",
+          "content": {
+            "body": {
+              "fields": {
+                "date": "2026-11-11",
+                "time": null,
+                "text": "Synthetic draft",
+                "why": "",
+                "mood": null,
+                "moodOptionId": null,
+                "stickerId": null,
+                "favorite": false,
+                "memorial": false
+              },
+              "sharedRevision": null,
+              "sharedOrderRevision": 0,
+              "createdAt": 1799999999000,
+              "photos": []
+            },
+            "fileMimes": [],
+            "fileAssets": []
+          },
+          "attachments": []
+        }
+      },
+      "android": null,
+      "backend": "409:DRAFT_ANCESTRY_CYCLE",
+      "expected": {
+        "android": null,
+        "backend": "409:DRAFT_ANCESTRY_CYCLE"
+      },
+      "status": "unverified",
+      "notes": "迟到父节点闭合循环时，服务端拒绝新增修订。"
+    },
+    {
+      "fixtureId": "arch01-draft-wrong-owner-field",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "mutation": {
+          "mutationId": "m1",
+          "parentMutationId": null,
+          "editedAt": 1799999999000,
+          "targetId": "entry-arch01",
+          "state": "active",
+          "content": {
+            "body": {
+              "fields": {
+                "date": "2026-11-11",
+                "time": null,
+                "text": "Synthetic draft",
+                "why": "",
+                "mood": null,
+                "moodOptionId": null,
+                "stickerId": null,
+                "favorite": false,
+                "memorial": false
+              },
+              "sharedRevision": null,
+              "sharedOrderRevision": 0,
+              "createdAt": 1799999999000,
+              "photos": []
+            },
+            "fileMimes": [],
+            "fileAssets": []
+          },
+          "attachments": [],
+          "owner": "ping"
+        }
+      },
+      "android": null,
+      "backend": "400:INVALID_DRAFT_MUTATION",
+      "expected": {
+        "android": null,
+        "backend": "400:INVALID_DRAFT_MUTATION"
+      },
+      "status": "unverified",
+      "notes": "owner 来自认证上下文；客户端自加字段被拒绝。"
+    },
+    {
+      "fixtureId": "arch01-draft-admin",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "role": "admin",
+        "mutation": {
+          "mutationId": "m1",
+          "parentMutationId": null,
+          "editedAt": 1799999999000,
+          "targetId": "entry-arch01",
+          "state": "active",
+          "content": {
+            "body": {
+              "fields": {
+                "date": "2026-11-11",
+                "time": null,
+                "text": "Synthetic draft",
+                "why": "",
+                "mood": null,
+                "moodOptionId": null,
+                "stickerId": null,
+                "favorite": false,
+                "memorial": false
+              },
+              "sharedRevision": null,
+              "sharedOrderRevision": 0,
+              "createdAt": 1799999999000,
+              "photos": []
+            },
+            "fileMimes": [],
+            "fileAssets": []
+          },
+          "attachments": []
+        }
+      },
+      "android": null,
+      "backend": "403:FORBIDDEN",
+      "expected": {
+        "android": null,
+        "backend": "403:FORBIDDEN"
+      },
+      "status": "unverified",
+      "notes": "管理员认证角色不属于草稿角色集合。"
+    },
+    {
+      "fixtureId": "arch01-draft-cross-role-write",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "role": "ping",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "mutation": {
+          "mutationId": "m2",
+          "parentMutationId": null,
+          "editedAt": 1799999999500,
+          "targetId": "entry-arch01",
+          "state": "active",
+          "content": {
+            "body": {
+              "fields": {
+                "date": "2026-11-11",
+                "time": null,
+                "text": "Synthetic draft",
+                "why": "",
+                "mood": null,
+                "moodOptionId": null,
+                "stickerId": null,
+                "favorite": false,
+                "memorial": false
+              },
+              "sharedRevision": null,
+              "sharedOrderRevision": 0,
+              "createdAt": 1799999999000,
+              "photos": []
+            },
+            "fileMimes": [],
+            "fileAssets": []
+          },
+          "attachments": []
+        }
+      },
+      "android": null,
+      "backend": "404:NOT_FOUND",
+      "expected": {
+        "android": null,
+        "backend": "404:NOT_FOUND"
+      },
+      "status": "unverified",
+      "notes": "另一角色不能占用已归属的同 kind 和 draftId。"
+    },
+    {
+      "fixtureId": "arch01-draft-cross-role-history",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-history",
+        "role": "ping",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "after": 0
+      },
+      "android": null,
+      "backend": "404:NOT_FOUND",
+      "expected": {
+        "android": null,
+        "backend": "404:NOT_FOUND"
+      },
+      "status": "unverified",
+      "notes": "跨角色请求修订历史返回不可见。"
+    },
+    {
+      "fixtureId": "arch01-draft-cross-role-head",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-head",
+        "role": "ping",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "after": 0,
+        "expectedMutations": []
+      },
+      "android": null,
+      "backend": "accepted",
+      "expected": {
+        "android": null,
+        "backend": "accepted"
+      },
+      "status": "unverified",
+      "notes": "另一角色的列表返回空 rows。"
+    },
+    {
+      "fixtureId": "arch01-draft-missing-attachment",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "mutation": {
+          "mutationId": "m1",
+          "parentMutationId": null,
+          "editedAt": 1799999999000,
+          "targetId": "entry-arch01",
+          "state": "active",
+          "content": {
+            "body": {
+              "fields": {
+                "date": "2026-11-11",
+                "time": null,
+                "text": "Synthetic draft",
+                "why": "",
+                "mood": null,
+                "moodOptionId": null,
+                "stickerId": null,
+                "favorite": false,
+                "memorial": false
+              },
+              "sharedRevision": null,
+              "sharedOrderRevision": 0,
+              "createdAt": 1799999999000,
+              "photos": []
+            },
+            "fileMimes": [],
+            "fileAssets": []
+          },
+          "attachments": [
+            "a4dc2029b19857f8af58d440f707a564f26fddd1f8adca39862ac0970af7f467"
+          ]
+        }
+      },
+      "android": null,
+      "backend": "409:DRAFT_ATTACHMENT_MISSING",
+      "expected": {
+        "android": null,
+        "backend": "409:DRAFT_ATTACHMENT_MISSING"
+      },
+      "status": "unverified",
+      "notes": "同角色对象库缺少引用的 SHA 时拒绝修订。"
+    },
+    {
+      "fixtureId": "arch01-draft-attachment-roundtrip",
+      "business": "private-drafts",
+      "input": {
+        "check": "draft-attachment",
+        "text": "ARCH-01 synthetic attachment",
+        "sha256": "a4dc2029b19857f8af58d440f707a564f26fddd1f8adca39862ac0970af7f467"
+      },
+      "android": null,
+      "backend": "accepted",
+      "expected": {
+        "android": null,
+        "backend": "accepted"
+      },
+      "status": "unverified",
+      "notes": "同角色完整上传、HEAD 长度与 GET 原字节一致。此夹具只验证服务端字节协议。"
+    },
+    {
+      "fixtureId": "arch01-draft-cross-role-attachment",
+      "business": "private-drafts",
+      "input": {
+        "check": "draft-attachment",
+        "text": "ARCH-01 synthetic attachment",
+        "sha256": "a4dc2029b19857f8af58d440f707a564f26fddd1f8adca39862ac0970af7f467",
+        "readRole": "ping"
+      },
+      "android": null,
+      "backend": "404:NOT_FOUND",
+      "expected": {
+        "android": null,
+        "backend": "404:NOT_FOUND"
+      },
+      "status": "unverified",
+      "notes": "摘要相同的另一角色仍不能读取对象。"
+    },
+    {
+      "fixtureId": "arch01-draft-attachment-hash-mismatch",
+      "business": "private-drafts",
+      "input": {
+        "check": "draft-attachment",
+        "text": "ARCH-01 synthetic attachment",
+        "sha256": "538a741c622733afe147819e939d82cc071edfbeb3eb49ed701a55975ac288b3"
+      },
+      "android": null,
+      "backend": "422:DRAFT_ATTACHMENT_HASH_MISMATCH",
+      "expected": {
+        "android": null,
+        "backend": "422:DRAFT_ATTACHMENT_HASH_MISMATCH"
+      },
+      "status": "unverified",
+      "notes": "上传字节和路径摘要不同，服务端校验拒绝。"
+    },
+    {
+      "fixtureId": "arch01-draft-attachment-over-limit",
+      "business": "private-drafts",
+      "input": {
+        "check": "draft-attachment",
+        "contentLength": 33554433
+      },
+      "android": null,
+      "backend": "413:REQUEST_TOO_LARGE",
+      "expected": {
+        "android": null,
+        "backend": "413:REQUEST_TOO_LARGE"
+      },
+      "status": "unverified",
+      "notes": "请求读取器以 32 MiB 为上限，超过后先于附件服务拒绝。"
+    },
+    {
+      "fixtureId": "arch01-draft-empty-content",
+      "business": "private-drafts",
+      "input": {
+        "kind": "notes",
+        "draftId": "e3eebc5d-8b59-39f1-855a-789a36457878",
+        "check": "draft-put",
+        "mutation": {
+          "mutationId": "n1",
+          "parentMutationId": null,
+          "editedAt": 1799999999000,
+          "targetId": "note-arch01",
+          "state": "active",
+          "content": {},
+          "attachments": []
+        },
+        "expectedHead": "n1",
+        "expectedHistory": 1,
+        "androidCheck": "form"
+      },
+      "android": "rejected",
+      "backend": "accepted",
+      "expected": {
+        "android": "rejected",
+        "backend": "accepted"
+      },
+      "status": "known-divergence",
+      "notes": "服务端接受通用对象，Android 应用需要 content.body 以及文件数组。"
+    },
+    {
+      "fixtureId": "arch01-draft-null-active-content",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "mutation": {
+          "mutationId": "m1",
+          "parentMutationId": null,
+          "editedAt": 1799999999000,
+          "targetId": "entry-arch01",
+          "state": "active",
+          "content": null,
+          "attachments": []
+        }
+      },
+      "android": null,
+      "backend": "400:INVALID_DRAFT_MUTATION",
+      "expected": {
+        "android": null,
+        "backend": "400:INVALID_DRAFT_MUTATION"
+      },
+      "status": "unverified",
+      "notes": "active 要求 JSON 对象。null 供终态使用。"
+    },
+    {
+      "fixtureId": "arch01-draft-completion-without-receipt",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "mutation": {
+          "mutationId": "m2",
+          "parentMutationId": "m1",
+          "editedAt": 1799999999500,
+          "targetId": "entry-arch01",
+          "state": "complete",
+          "content": null,
+          "attachments": [],
+          "operationId": "missing-receipt"
+        }
+      },
+      "android": null,
+      "backend": "409:DRAFT_RECEIPT_REQUIRED",
+      "expected": {
+        "android": null,
+        "backend": "409:DRAFT_RECEIPT_REQUIRED"
+      },
+      "status": "unverified",
+      "notes": "直接 PUT 完成状态需要匹配的正式成功回执。"
+    },
+    {
+      "fixtureId": "arch01-draft-deleted-marker",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-put",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "mutation": {
+          "mutationId": "m2",
+          "parentMutationId": "m1",
+          "editedAt": 1799999999500,
+          "targetId": "entry-arch01",
+          "state": "deleted",
+          "content": null,
+          "attachments": []
+        },
+        "expectedHead": "m2",
+        "expectedHistory": 2
+      },
+      "android": null,
+      "backend": "accepted",
+      "expected": {
+        "android": null,
+        "backend": "accepted"
+      },
+      "status": "unverified",
+      "notes": "服务端 deleted 终态允许 null 正文和空引用，Android 本机隐藏另有语义。"
+    },
+    {
+      "fixtureId": "arch01-draft-formal-complete",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-submit",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "submitMutationId": "m1",
+        "command": {
+          "apiVersion": 2,
+          "operationId": "entry-save",
+          "deviceId": "device-a",
+          "datasetEpoch": "epoch",
+          "expectedRevision": null,
+          "payload": {
+            "entryId": "entry-arch01",
+            "date": "2026-11-11",
+            "time": null,
+            "text": "Synthetic formal entry",
+            "why": "",
+            "mood": null,
+            "moodOptionId": null,
+            "stickerId": null,
+            "favorite": false,
+            "memorial": false,
+            "photos": [],
+            "expectedOrderRevision": 0
+          }
+        }
+      },
+      "android": null,
+      "backend": "200:complete",
+      "expected": {
+        "android": null,
+        "backend": "200:complete"
+      },
+      "status": "unverified",
+      "notes": "正式日记命令及草稿完成标记同时写入，原操作回执可查。"
+    },
+    {
+      "fixtureId": "arch01-draft-formal-replay",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-submit",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "submitMutationId": "m1",
+        "command": {
+          "apiVersion": 2,
+          "operationId": "entry-save",
+          "deviceId": "device-a",
+          "datasetEpoch": "epoch",
+          "expectedRevision": null,
+          "payload": {
+            "entryId": "entry-arch01",
+            "date": "2026-11-11",
+            "time": null,
+            "text": "Synthetic formal entry",
+            "why": "",
+            "mood": null,
+            "moodOptionId": null,
+            "stickerId": null,
+            "favorite": false,
+            "memorial": false,
+            "photos": [],
+            "expectedOrderRevision": 0
+          }
+        },
+        "replay": {
+          "apiVersion": 2,
+          "operationId": "entry-save-other-device",
+          "deviceId": "device-b",
+          "datasetEpoch": "epoch",
+          "expectedRevision": null,
+          "payload": {
+            "entryId": "entry-arch01",
+            "date": "2026-11-11",
+            "time": null,
+            "text": "Synthetic formal entry",
+            "why": "",
+            "mood": null,
+            "moodOptionId": null,
+            "stickerId": null,
+            "favorite": false,
+            "memorial": false,
+            "photos": [],
+            "expectedOrderRevision": 0
+          }
+        }
+      },
+      "android": null,
+      "backend": "200:replayed",
+      "expected": {
+        "android": null,
+        "backend": "200:replayed"
+      },
+      "status": "unverified",
+      "notes": "同角色、同 epoch、同草稿修订和等价命令复用结果，正式对象仍只有一个。"
+    },
+    {
+      "fixtureId": "arch01-draft-formal-replay-conflict",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-submit",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "submitMutationId": "m1",
+        "command": {
+          "apiVersion": 2,
+          "operationId": "entry-save",
+          "deviceId": "device-a",
+          "datasetEpoch": "epoch",
+          "expectedRevision": null,
+          "payload": {
+            "entryId": "entry-arch01",
+            "date": "2026-11-11",
+            "time": null,
+            "text": "Synthetic formal entry",
+            "why": "",
+            "mood": null,
+            "moodOptionId": null,
+            "stickerId": null,
+            "favorite": false,
+            "memorial": false,
+            "photos": [],
+            "expectedOrderRevision": 0
+          }
+        },
+        "replay": {
+          "apiVersion": 2,
+          "operationId": "entry-changed-other-device",
+          "deviceId": "device-b",
+          "datasetEpoch": "epoch",
+          "expectedRevision": null,
+          "payload": {
+            "entryId": "entry-arch01",
+            "date": "2026-11-11",
+            "time": null,
+            "text": "Changed command",
+            "why": "",
+            "mood": null,
+            "moodOptionId": null,
+            "stickerId": null,
+            "favorite": false,
+            "memorial": false,
+            "photos": [],
+            "expectedOrderRevision": 0
+          }
+        }
+      },
+      "android": null,
+      "backend": "409:DRAFT_ALREADY_SUBMITTED",
+      "expected": {
+        "android": null,
+        "backend": "409:DRAFT_ALREADY_SUBMITTED"
+      },
+      "status": "unverified",
+      "notes": "完成后更改正式命令内容不能作为等价重放。"
+    },
+    {
+      "fixtureId": "arch01-draft-history",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-history",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          },
+          {
+            "mutationId": "m2",
+            "parentMutationId": "m1",
+            "editedAt": 1799999999500,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "after": 0,
+        "expectedMutations": [
+          "m1",
+          "m2"
+        ],
+        "androidCheck": "history-path"
+      },
+      "android": "rejected",
+      "backend": "accepted",
+      "expected": {
+        "android": "rejected",
+        "backend": "accepted"
+      },
+      "status": "known-divergence",
+      "notes": "服务端按 seq 读取历史，1050 Android 路径表未开放历史 GET。"
+    },
+    {
+      "fixtureId": "arch01-draft-history-after",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-history",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          },
+          {
+            "mutationId": "m2",
+            "parentMutationId": "m1",
+            "editedAt": 1799999999500,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "after": 1,
+        "expectedMutations": [
+          "m2"
+        ]
+      },
+      "android": null,
+      "backend": "accepted",
+      "expected": {
+        "android": null,
+        "backend": "accepted"
+      },
+      "status": "unverified",
+      "notes": "历史 after 排除序号等于游标的修订。"
+    },
+    {
+      "fixtureId": "arch01-draft-head-after",
+      "business": "private-drafts",
+      "input": {
+        "kind": "diary",
+        "draftId": "entry-arch01",
+        "check": "draft-head",
+        "seed": [
+          {
+            "mutationId": "m1",
+            "parentMutationId": null,
+            "editedAt": 1799999999000,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          },
+          {
+            "mutationId": "m2",
+            "parentMutationId": "m1",
+            "editedAt": 1799999999500,
+            "targetId": "entry-arch01",
+            "state": "active",
+            "content": {
+              "body": {
+                "fields": {
+                  "date": "2026-11-11",
+                  "time": null,
+                  "text": "Synthetic draft",
+                  "why": "",
+                  "mood": null,
+                  "moodOptionId": null,
+                  "stickerId": null,
+                  "favorite": false,
+                  "memorial": false
+                },
+                "sharedRevision": null,
+                "sharedOrderRevision": 0,
+                "createdAt": 1799999999000,
+                "photos": []
+              },
+              "fileMimes": [],
+              "fileAssets": []
+            },
+            "attachments": []
+          }
+        ],
+        "after": 1,
+        "expectedMutations": [
+          "m2"
+        ]
+      },
+      "android": null,
+      "backend": "accepted",
+      "expected": {
+        "android": null,
+        "backend": "accepted"
+      },
+      "status": "unverified",
+      "notes": "同步 head feed 返回变更后的胜出修订。"
+    }
+  ]
+}

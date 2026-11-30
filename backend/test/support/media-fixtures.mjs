@@ -1,0 +1,6 @@
+import fs from 'node:fs';import {sha,uid,publication} from './business-lab.mjs';
+export const fixtures=JSON.parse(fs.readFileSync('/lab/tools/fixtures/h0-baseline.json')).images.map(item=>({...item,content:fs.readFileSync(process.env.M1_FIXTURES_DIR+'/'+item.name)}));
+export async function begin(l,s,f,assetId=uid('asset'),changes={}){const body={assetId,sha256:sha(f.content),bytes:f.content.length,mime:f.mime,deviceId:s.deviceId,datasetEpoch:publication.datasetEpoch,...changes};return {body,...await l.request('POST','/api/v1/uploads',body,s)}}
+export async function receive(l,s,uploadId,bytes,headers={}){const r=await l.raw('PUT','/api/v1/uploads/'+uploadId+'/content',bytes,s,{'x-m1-device-id':s.deviceId,'x-m1-dataset-epoch':publication.datasetEpoch,...headers});return {status:r.status,data:await r.json()}}
+export async function complete(l,s,uploadId){return l.request('POST','/api/v1/uploads/'+uploadId+'/complete',{deviceId:s.deviceId,datasetEpoch:publication.datasetEpoch},s)}
+export async function uploaded(l,s,f){const b=await begin(l,s,f);if(b.status!==200)throw Error('BEGIN_STATUS_'+b.status);const r=await receive(l,s,b.data.uploadId,f.content);if(r.status!==200)throw Error('RECEIVE_STATUS_'+r.status);const c=await complete(l,s,b.data.uploadId);if(c.status!==200)throw Error('COMPLETE_STATUS_'+c.status);return {...b.data,assetId:b.body.assetId}}

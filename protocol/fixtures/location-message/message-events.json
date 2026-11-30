@@ -1,0 +1,19 @@
+{
+  "baseline": {
+    "event": "cursor",
+    "id": "0a112233445566778899aabbccddeeff.0",
+    "data": {}
+  },
+  "deliveries": [
+    {
+      "event": "messages",
+      "id": "0a112233445566778899aabbccddeeff.2",
+      "data": {"items": [{"id": "first", "revision": 1}], "more": false}
+    },
+    {
+      "event": "messages",
+      "id": "0a112233445566778899aabbccddeeff.3",
+      "data": {"items": [{"id": "first", "revision": 2}], "more": false}
+    }
+  ]
+}

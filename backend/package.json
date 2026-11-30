@@ -1,0 +1,22 @@
+{
+  "name": "heart-diary-backend",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "dependencies": {
+    "better-sqlite3": "13.0.3",
+    "exifr": "7.1.3"
+  },
+  "allowScripts": {
+    "better-sqlite3@13.0.3": true
+  },
+  "scripts": {
+    "build:native": "npm run --prefix node_modules/better-sqlite3 build-release",
+    "test": "node test/run-portable.mjs",
+    "test:self-hosting": "node --test ../ops/self-hosting/test/*.test.mjs",
+    "test:backup": "node --test test/sites-backup-roundtrip.test.mjs test/sites-admin-jobs.test.mjs test/web-backup-archive.test.mjs test/web-backup-worker.test.mjs"
+  }
+}

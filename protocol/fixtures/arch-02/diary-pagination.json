@@ -1,0 +1,414 @@
+{
+  "task": "ARCH-02-DIARY-PAGINATION",
+  "seed": {
+    "entries": [
+      {
+        "id": "entry-a",
+        "date": "2026-11-11",
+        "time": "20:00",
+        "legacyOrder": 2,
+        "owner_role": "peng",
+        "text": "合成日记 A",
+        "favorite": true,
+        "revision": 2,
+        "orderRevision": 1,
+        "photos": [
+          {
+            "attachmentId": "attach-a",
+            "assetId": "asset-a",
+            "sortOrder": 0
+          },
+          {
+            "attachmentId": "attach-a-2",
+            "assetId": "asset-a",
+            "sortOrder": 1
+          },
+          {
+            "attachmentId": "attach-a-3",
+            "assetId": "asset-b",
+            "sortOrder": 2
+          }
+        ]
+      },
+      {
+        "id": "entry-b",
+        "date": "2026-11-11",
+        "time": "20:00",
+        "legacyOrder": 2,
+        "owner_role": "ping",
+        "text": "Synthetic English B",
+        "favorite": false,
+        "revision": 1,
+        "orderRevision": 0
+      },
+      {
+        "id": "entry-c",
+        "date": "2026-11-11",
+        "time": "11:01",
+        "owner_role": "peng",
+        "text": "同日记录 C 😀",
+        "favorite": true,
+        "revision": 1,
+        "orderRevision": 0
+      },
+      {
+        "id": "entry-unknown-time",
+        "date": "2026-11-11",
+        "time": null,
+        "owner_role": "ping",
+        "text": "时间未知",
+        "revision": 1,
+        "orderRevision": 0
+      },
+      {
+        "id": "entry-prior",
+        "date": "2026-11-10",
+        "time": "21:00",
+        "owner_role": "peng",
+        "text": "前一天的合成日记",
+        "revision": 1,
+        "orderRevision": 0
+      },
+      {
+        "id": "entry-leap",
+        "date": "2024-02-29",
+        "owner_role": "ping",
+        "text": "Leap day 🐾",
+        "revision": 1,
+        "orderRevision": 0
+      },
+      {
+        "id": "entry-legacy",
+        "date": "unrecorded",
+        "assetId": "asset-legacy",
+        "author": 0,
+        "text": "历史日期不详",
+        "revision": 1,
+        "orderRevision": 0
+      }
+    ],
+    "history": [
+      {
+        "entryId": "entry-a",
+        "historyId": "history-a-one",
+        "fromRevision": 1,
+        "toRevision": 2,
+        "actorRole": "peng",
+        "text": "合成日记 A 的上一版",
+        "deleted": false
+      }
+    ],
+    "moodOnlyDates": [
+      "2026-11-13"
+    ],
+    "noteOnlyDates": [
+      "2026-11-14"
+    ]
+  },
+  "fixtures": [
+    {
+      "fixtureId": "arch02-ordered-journey",
+      "input": {
+        "check": "list",
+        "query": {
+          "date": "2026-11-11",
+          "limit": 2
+        }
+      },
+      "expected": {
+        "pages": [
+          [
+            "entry-a",
+            "entry-b"
+          ],
+          [
+            "entry-c",
+            "entry-unknown-time"
+          ]
+        ]
+      }
+    },
+    {
+      "fixtureId": "arch02-one-entry",
+      "input": {
+        "check": "list",
+        "query": {
+          "date": "2026-11-10",
+          "limit": 2
+        }
+      },
+      "expected": {
+        "pages": [
+          [
+            "entry-prior"
+          ]
+        ]
+      }
+    },
+    {
+      "fixtureId": "arch02-empty-day",
+      "input": {
+        "check": "list",
+        "query": {
+          "date": "2026-11-12",
+          "limit": 2
+        }
+      },
+      "expected": {
+        "pages": [
+          []
+        ]
+      }
+    },
+    {
+      "fixtureId": "arch02-favorite-author-range",
+      "input": {
+        "check": "list",
+        "query": {
+          "from": "2026-11-10",
+          "to": "2026-11-11",
+          "author": "peng",
+          "favorite": "1",
+          "limit": 1
+        }
+      },
+      "expected": {
+        "pages": [
+          [
+            "entry-a"
+          ],
+          [
+            "entry-c"
+          ]
+        ]
+      }
+    },
+    {
+      "fixtureId": "arch02-search-query",
+      "input": {
+        "check": "list",
+        "query": {
+          "q": "English",
+          "limit": 2
+        }
+      },
+      "expected": {
+        "pages": [
+          [
+            "entry-b"
+          ]
+        ]
+      }
+    },
+    {
+      "fixtureId": "arch02-return-anchor",
+      "input": {
+        "check": "list",
+        "query": {
+          "date": "2026-11-11",
+          "anchorId": "entry-c",
+          "limit": 2
+        }
+      },
+      "expected": {
+        "pages": [
+          [
+            "entry-c",
+            "entry-unknown-time"
+          ]
+        ]
+      }
+    },
+    {
+      "fixtureId": "arch02-undated",
+      "input": {
+        "check": "list",
+        "query": {
+          "undated": "1",
+          "limit": 2
+        }
+      },
+      "expected": {
+        "pages": [
+          [
+            "entry-legacy"
+          ]
+        ]
+      }
+    },
+    {
+      "fixtureId": "arch02-november-dates",
+      "input": {
+        "check": "days",
+        "query": {
+          "month": "2026-11"
+        }
+      },
+      "expected": {
+        "days": [
+          {
+            "date": "2026-11-10",
+            "count": 1
+          },
+          {
+            "date": "2026-11-11",
+            "count": 4
+          }
+        ],
+        "undatedCount": 1
+      }
+    },
+    {
+      "fixtureId": "arch02-leap-day",
+      "input": {
+        "check": "days",
+        "query": {
+          "month": "2024-02"
+        }
+      },
+      "expected": {
+        "days": [
+          {
+            "date": "2024-02-29",
+            "count": 1
+          }
+        ],
+        "undatedCount": 1
+      }
+    },
+    {
+      "fixtureId": "arch02-day-range",
+      "input": {
+        "check": "days",
+        "query": {
+          "from": "2026-11-10",
+          "to": "2026-11-14"
+        }
+      },
+      "expected": {
+        "days": [
+          {
+            "date": "2026-11-10",
+            "count": 1
+          },
+          {
+            "date": "2026-11-11",
+            "count": 4
+          }
+        ],
+        "undatedCount": 1
+      }
+    },
+    {
+      "fixtureId": "arch02-history-snapshot",
+      "input": {
+        "check": "history",
+        "entryId": "entry-a",
+        "historyId": "history-a-one",
+        "query": {"limit": 1}
+      },
+      "expected": {
+        "historyIds": ["history-a-one"],
+        "text": "合成日记 A 的上一版"
+      }
+    },
+    {
+      "fixtureId": "arch02-bad-cursor",
+      "input": {
+        "check": "error",
+        "query": {
+          "date": "2026-11-11",
+          "cursor": "invalid"
+        }
+      },
+      "expected": {
+        "status": 400,
+        "code": "INVALID_CURSOR"
+      }
+    },
+    {
+      "fixtureId": "arch02-no-more",
+      "input": {
+        "check": "client",
+        "action": "repeat-after-end",
+        "listFixture": "arch02-ordered-journey"
+      },
+      "expected": {
+        "unchangedIds": [
+          "entry-a",
+          "entry-b",
+          "entry-c",
+          "entry-unknown-time"
+        ]
+      }
+    },
+    {
+      "fixtureId": "arch02-page-retry",
+      "input": {
+        "check": "client",
+        "action": "fail-and-retry-next",
+        "listFixture": "arch02-ordered-journey"
+      },
+      "expected": {
+        "retainedIds": [
+          "entry-a",
+          "entry-b"
+        ],
+        "finalIds": [
+          "entry-a",
+          "entry-b",
+          "entry-c",
+          "entry-unknown-time"
+        ]
+      }
+    },
+    {
+      "fixtureId": "arch02-offline-return",
+      "input": {
+        "check": "client",
+        "action": "offline-return-from-detail",
+        "listFixture": "arch02-ordered-journey"
+      },
+      "expected": {
+        "retainedIds": [
+          "entry-a",
+          "entry-b",
+          "entry-c",
+          "entry-unknown-time"
+        ],
+        "anchorId": "entry-c"
+      }
+    },
+    {
+      "fixtureId": "arch02-change-day",
+      "input": {
+        "check": "client",
+        "action": "switch-query",
+        "fromFixture": "arch02-ordered-journey",
+        "toFixture": "arch02-one-entry"
+      },
+      "expected": {
+        "finalIds": [
+          "entry-prior"
+        ]
+      }
+    },
+    {
+      "fixtureId": "arch02-stale-chain",
+      "input": {
+        "check": "client",
+        "action": "stale-after-write",
+        "listFixture": "arch02-ordered-journey",
+        "changedId": "entry-new"
+      },
+      "expected": {
+        "status": 409,
+        "code": "CURSOR_STALE",
+        "freshFirstIds": [
+          "entry-new",
+          "entry-a"
+        ]
+      }
+    }
+  ]
+}

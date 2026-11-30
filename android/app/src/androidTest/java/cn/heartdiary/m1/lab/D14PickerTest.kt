@@ -1,0 +1,30 @@
+package cn.heartdiary.m1.lab
+import android.graphics.Rect
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.runBlocking
+import org.json.*
+import org.junit.Assert.*
+import org.junit.Test
+import org.junit.runner.RunWith
+@RunWith(AndroidJUnit4::class) class D14PickerTest {
+ private val automation get()=D14UiFixture.instrumentation.uiAutomation
+ private fun find(n:AccessibilityNodeInfo?,test:(AccessibilityNodeInfo)->Boolean):AccessibilityNodeInfo?{if(n==null)return null;if(test(n))return n;for(i in 0 until n.childCount)find(n.getChild(i),test)?.let{return it};return null}
+ private fun node(test:(AccessibilityNodeInfo)->Boolean):AccessibilityNodeInfo {var result:AccessibilityNodeInfo?=null;D14UiFixture.waitUntil("actual DocumentsUI row not available"){val found=find(automation.rootInActiveWindow,test);if(found!=null){result=found;true}else{scroll(automation.rootInActiveWindow);false}};return result!!}
+ private fun click(n:AccessibilityNodeInfo){var at:AccessibilityNodeInfo?=n;while(at!=null){if(at.performAction(AccessibilityNodeInfo.ACTION_CLICK))return;at=at.parent};assertEquals("touch fallback confined to DocumentsUI", "com.android.documentsui",n.packageName.toString());val r=Rect();n.getBoundsInScreen(r);assertFalse(r.isEmpty);val now=SystemClock.uptimeMillis();val down=MotionEvent.obtain(now,now,MotionEvent.ACTION_DOWN,r.exactCenterX(),r.exactCenterY(),0);val up=MotionEvent.obtain(now,now+40,MotionEvent.ACTION_UP,r.exactCenterX(),r.exactCenterY(),0);try{assertTrue(automation.injectInputEvent(down,true));assertTrue(automation.injectInputEvent(up,true))}finally{down.recycle();up.recycle()}}
+ private fun scroll(n:AccessibilityNodeInfo?):Boolean{if(n==null)return false;if(n.isScrollable&&n.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD))return true;for(i in 0 until n.childCount)if(scroll(n.getChild(i)))return true;return false}
+ @Test fun actualNineOpenDocumentCopiesSortsAndSubmitsTheCompleteSet()=runBlocking {
+  val e=LabEngine.get(C01Fixture.context);assertTrue(e.registerDevice("peng",C01Fixture.password("peng")));val chains=JSONArray()
+  D14UiFixture.launch().use{s->val r=D14UiFixture.navigator(s);D14UiFixture.waitUntil("ordinary stories ready"){r.state.value.phase=="READY"};val id=r.newDraft(r.state.value.stamp!!)
+   for(i in 0 until 9){val document=D13Fixture.document(i);D13Fixture.control("grant:$document");D14UiFixture.click("choose-image");D14UiFixture.waitUntil("system DocumentsUI must open"){automation.rootInActiveWindow?.packageName?.toString()=="com.android.documentsui"}
+    fun named(n:AccessibilityNodeInfo)=n.text?.toString()=="known-grid.$document"||n.contentDescription?.toString()?.startsWith("known-grid.$document,")==true
+    if(find(automation.rootInActiveWindow,::named)==null){val drawer=find(automation.rootInActiveWindow){it.contentDescription?.toString()?.contains("Show roots",true)==true||it.contentDescription?.toString()?.contains("显示根",true)==true};if(drawer!=null){click(drawer);click(node{it.text?.toString()=="M1 synthetic"})}}
+    var file:AccessibilityNodeInfo?=null;D14UiFixture.waitUntil("actual selected $document must be reachable"){file=find(automation.rootInActiveWindow,::named);if(file==null){scroll(automation.rootInActiveWindow);false}else true};click(file!!)
+    D14UiFixture.waitUntil("private Room association of all selected originals",30){r.state.value.editor?.photos?.size==i+1&&!r.state.value.editor!!.pendingSelection};val p=r.state.value.editor!!.photos.last();val frozen=D13Fixture.manifest.getJSONObject(i);assertEquals(frozen.getString("H0"),p.local.sha256);assertEquals(frozen.getLong("bytes"),p.local.bytes);assertEquals(KnownImageProvider.AUTHORITY,p.local.authority);assertFalse(p.local.sourceVerified);val a=e.db.sessions().account("peng")!!;var local="";e.originals.openVerified(a,p.local,e.state.value.stamp!!).use{local=e.originals.hash(it.file)};assertEquals(p.local.sha256,local);val uriBytes=checkNotNull(C01Fixture.context.contentResolver.openInputStream(KnownImageProvider.uri(document))).use{it.readBytes()};val uriHash=java.security.MessageDigest.getInstance("SHA-256").digest(uriBytes).joinToString(""){"%02x".format(it)};assertEquals(frozen.getString("H0"),uriHash);assertEquals(p.local.bytes,uriBytes.size.toLong());chains.put(JSONObject().put("attachmentId",p.attachmentId).put("assetId",p.assetId).put("H0",frozen.getString("H0")).put("Huri",uriHash).put("Hlocal",local).put("bytes",p.local.bytes).put("cipherSha256",p.local.cipherSha256).put("actualAppOpenDocument",true))
+   }
+   val before=r.state.value.editor!!.photos.map{it.attachmentId};D14UiFixture.node("entry-editor");D14UiFixture.click("photo-down-"+before[0]);D14UiFixture.waitUntil("ordinary UI order persisted"){r.state.value.editor!!.photos.map{it.attachmentId}!=before};val ordered=r.state.value.editor!!.photos.map{it.attachmentId};assertEquals(listOf(before[1],before[0])+before.drop(2),ordered);D14UiFixture.screenshot("editor-nine");D14UiFixture.click("submit");D14UiFixture.waitUntil("complete nine actual API acknowledgement",60){r.state.value.editor?.operation?.state=="ACK"};val op=r.state.value.editor!!.operation!!.operationId;val a=e.db.sessions().account("peng")!!;val remote=e.api.call("GET","/api/v2/entries/$id",e.sessions.token(a));assertEquals(200,remote.status);assertEquals(9,remote.body.getJSONArray("photos").length());assertEquals(ordered,(0 until 9).map{remote.body.getJSONArray("photos").getJSONObject(it).getString("attachmentId")});r.submit(r.state.value.stamp!!);assertEquals(op,r.state.value.editor!!.operation!!.operationId);assertEquals(1L,e.api.call("GET","/api/v2/entries/$id",e.sessions.token(a)).body.getLong("revision"));C01Fixture.safe("d14-picker-nine.json",JSONObject().put("entryId",id).put("operationId",op).put("actualNineSystemPickerResults",true).put("actualUiSort",true).put("orderedAttachments",JSONArray(ordered)).put("sameOperationRetry",true).put("completeRealApiCommit",true).put("chains",chains).put("notBackupRestore",true))
+  }
+ }
+}

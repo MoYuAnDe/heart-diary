@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- Real networking and notification delivery remain native. This is a separate
+         installation: it never imports the existing app's keys, Room database or queue. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" tools:node="remove" />
+    <application android:label="心动日记·云端预检" tools:replace="android:label">
+        <receiver android:name=".update.UpdateInstallReceiver" tools:node="remove" />
+        <service android:name=".location.LocationSharingService" tools:node="remove" />
+        <!-- Keep the existing MainActivity and its actual device-binding/AppLock gates.
+             There is no WebView launcher and no fixture transport in this variant. -->
+    </application>
+</manifest>

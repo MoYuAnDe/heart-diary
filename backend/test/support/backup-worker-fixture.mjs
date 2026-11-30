@@ -1,0 +1,25 @@
+import fs from 'node:fs';import Database from '../../../tools/runtime/database.mjs';import {makeSnapshot} from '../../src/backup/snapshot.mjs';import {runScheduledBackup} from '../../src/backup/scheduler.mjs';import {canaryForms} from '../../../tools/scan-canaries.mjs';
+import {mutateSchema} from './schema-mutations.mjs';
+import {mutatePhotoReference} from './photo-mutations.mjs';import {digests} from '../../src/backup/policy.mjs';import {identity} from '../../src/backup/verify.mjs';
+import net from 'node:net';import {spawnSync}from'node:child_process';import{once}from'node:events';
+const config=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
+let reviewedManifest;
+try{
+ if(config.heldLock){fs.mkdirSync('/vault/locks/backup',{recursive:true,mode:0o700})}
+ const hooks={afterRaw:async({raw})=>{const db=new Database(raw);try{if(config.mutation==='unknown-column')db.exec('ALTER TABLE diary ADD COLUMN unknown_business TEXT');if(config.mutation==='unknown-table')db.exec('CREATE TABLE unknown_business(id TEXT)');if(config.mutation==='referenced-unverified')db.exec("UPDATE media_assets SET state='uploading' WHERE asset_id IN (SELECT asset_id FROM media_links)");if(config.mutation==='missing-version')db.exec('DELETE FROM entity_versions WHERE entity_id=(SELECT entity_id FROM entity_versions LIMIT 1)');if(config.mutation==='missing-diary')db.exec('DELETE FROM diary');if(config.mutation==='pending-variants')db.exec("UPDATE media_variants SET state=CASE variant WHEN 'preview' THEN 'pending' ELSE 'failed' END");const values=JSON.parse(fs.readFileSync(config.canaryRegistry));for(const [i,value]of values.entries())db.prepare('INSERT INTO backup_runtime VALUES (?,?,NULL,NULL,?)').run('synthetic-'+i,'test',value);const known=[...values,...Object.values(JSON.parse(fs.readFileSync('/publication/bootstrap.json'))),...db.prepare('SELECT password_hash v FROM credentials UNION SELECT credential_hash FROM devices UNION SELECT token_hash FROM device_sessions').all().map(r=>r.v)];fs.writeFileSync(config.canaryRegistry,JSON.stringify([...new Set(known)]));if(config.mutation?.startsWith('schema-'))mutateSchema(db,config.mutation.slice(7))}finally{db.close()}},
+ beforeVerify:async({raw,bundle,manifest})=>{const f=config.fault;if(f==='missing-media')fs.unlinkSync(bundle+'/'+manifest.media[0].relativePath);if(f==='tamper-media')fs.appendFileSync(bundle+'/'+manifest.media[0].relativePath,'tamper');if(['unknown-file','raw-file','wal-file'].includes(f))fs.copyFileSync(raw,bundle+'/'+({'unknown-file':'unknown.bin','raw-file':'raw.sqlite','wal-file':'business.sqlite-wal'}[f]));if(f?.startsWith('canary-')){const index={'canary-utf8':0,'canary-utf16':1,'canary-base64':3,'canary-hash':4}[f],value=canaryForms(JSON.parse(fs.readFileSync(config.canaryRegistry)))[index];fs.appendFileSync(bundle+'/'+manifest.media[0].relativePath,value)}},
+ beforeComplete:async()=>{if(config.fault==='interrupt-before-complete')throw Error('INTERRUPTED_BEFORE_COMPLETE')}};
+ const originalAfterRaw=hooks.afterRaw;hooks.afterRaw=async ctx=>{await originalAfterRaw(ctx);if(config.mutation?.startsWith('photo-')){const db=new Database(ctx.raw);try{mutatePhotoReference(db,config.mutation.slice(6))}finally{db.close()}}};
+ const originalBeforeVerify=hooks.beforeVerify;
+ hooks.beforeVerify=async(ctx)=>{await originalBeforeVerify(ctx);const f=config.fault,p=ctx.bundle+'/unexpected';
+  if(f==='module-missing'){ctx.manifest.includedModules=ctx.manifest.includedModules.filter(n=>n!=='stickers');fs.writeFileSync(ctx.bundle+'/manifest.json',JSON.stringify(ctx.manifest))}
+  if(f?.startsWith('photo-')){const db=new Database(ctx.bundle+'/business.sqlite');try{mutatePhotoReference(db,f.slice(6));ctx.manifest.businessDigests=digests(db)}finally{db.close()}ctx.manifest.database={relativePath:'business.sqlite',...identity(ctx.bundle+'/business.sqlite')};fs.writeFileSync(ctx.bundle+'/manifest.json',JSON.stringify(ctx.manifest))}
+  reviewedManifest={backupId:ctx.manifest.backupId,businessScope:ctx.manifest.businessScope,formatVersion:ctx.manifest.formatVersion??1,sourceSchemaVersion:ctx.manifest.source.schemaVersion,businessDigestTables:Object.keys(ctx.manifest.businessDigests),includedModules:ctx.manifest.includedModules??['entries']};
+  if(f==='archive-fifo'){const r=spawnSync('/usr/bin/mkfifo',[p],{timeout:1000});if(r.status!==0)throw Error('FIFO_FIXTURE_FAILED')}
+  if(f==='archive-socket'){const server=net.createServer();server.listen(p);await once(server,'listening');server.unref()}
+  if(f==='archive-symlink'){fs.symlinkSync('/vault/synthetic-no-read-target',p)}
+  if(f==='archive-empty-directory')fs.mkdirSync(p);
+  if(f==='archive-nested-empty-directory')fs.mkdirSync(ctx.bundle+'/media/variants/not-in-manifest');
+ };
+ console.log(JSON.stringify(await(config.scheduleMs?runScheduledBackup(config,hooks):makeSnapshot(config,hooks))));
+}catch(e){console.log(JSON.stringify({ok:false,complete:false,code:/^[A-Z_]+$/.test(e.message)?e.message:e.code??'BACKUP_FAILED',reviewedManifest}));process.exitCode=1}finally{if(config.heldLock)fs.rmdirSync('/vault/locks/backup')}

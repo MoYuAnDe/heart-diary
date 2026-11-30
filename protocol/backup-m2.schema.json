@@ -1,0 +1,541 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "m2:backup-incremental",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocolVersion",
+    "status",
+    "businessScope",
+    "backupId",
+    "database",
+    "media",
+    "source",
+    "businessDigests",
+    "excluded",
+    "rebuildVariants",
+    "formatVersion",
+    "includedModules",
+    "moduleSchemaVersions",
+    "requiredCapabilities",
+    "sourceSchemaVersion"
+  ],
+  "properties": {
+    "protocolVersion": {
+      "const": 1
+    },
+    "status": {
+      "const": "complete"
+    },
+    "businessScope": {
+      "const": "m2.incremental"
+    },
+    "backupId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relativePath",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "relativePath": {
+          "const": "business.sqlite"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "relativePath",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "relativePath": {
+            "type": "string",
+            "pattern": "^media/(originals/[A-Za-z0-9_-]{1,80}/[a-f0-9]{64}|variants/[A-Za-z0-9_-]{1,80}/(preview|thumb)\\.(png|webp))$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16777216
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rootId",
+        "schemaVersion",
+        "cutSeq"
+      ],
+      "properties": {
+        "snapshotAt": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+        },
+        "timezone": {
+          "const": "Asia/Shanghai"
+        },
+        "application": {
+          "const": "heart-diary-backend"
+        },
+        "rootId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "schemaVersion": {
+          "enum": [
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28
+          ]
+        },
+        "cutSeq": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "businessDigests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "diary",
+        "entity_versions",
+        "entity_history",
+        "history_media",
+        "tombstones",
+        "media_links",
+        "notifications",
+        "entry_moods",
+        "stickers",
+        "entry_mood_assignments",
+        "entry_orders"
+      ],
+      "properties": {
+        "diary": {
+          "$ref": "#/$defs/digest"
+        },
+        "entity_versions": {
+          "$ref": "#/$defs/digest"
+        },
+        "entity_history": {
+          "$ref": "#/$defs/digest"
+        },
+        "history_media": {
+          "$ref": "#/$defs/digest"
+        },
+        "tombstones": {
+          "$ref": "#/$defs/digest"
+        },
+        "media_links": {
+          "$ref": "#/$defs/digest"
+        },
+        "notifications": {
+          "$ref": "#/$defs/digest"
+        },
+        "entry_moods": {
+          "$ref": "#/$defs/digest"
+        },
+        "stickers": {
+          "$ref": "#/$defs/digest"
+        },
+        "entry_mood_assignments": {
+          "$ref": "#/$defs/digest"
+        },
+        "entry_orders": {
+          "$ref": "#/$defs/digest"
+        },
+        "entry_photos": {
+          "$ref": "#/$defs/digest"
+        },
+        "profiles": {
+          "$ref": "#/$defs/digest"
+        },
+        "relationship_settings": {
+          "$ref": "#/$defs/digest"
+        },
+        "events": {
+          "$ref": "#/$defs/digest"
+        },
+        "wishes": {
+          "$ref": "#/$defs/digest"
+        },
+        "small_notes": {
+          "$ref": "#/$defs/digest"
+        },
+        "daily_moods": {
+          "$ref": "#/$defs/digest"
+        },
+        "couple_questions": {
+          "$ref": "#/$defs/digest"
+        },
+        "question_cycles": {
+          "$ref": "#/$defs/digest"
+        },
+        "daily_question_assignments": {
+          "$ref": "#/$defs/digest"
+        },
+        "question_answers": {
+          "$ref": "#/$defs/digest"
+        },
+        "question_batches": {
+          "$ref": "#/$defs/digest"
+        },
+        "question_catalog_meta": {
+          "$ref": "#/$defs/digest"
+        },
+        "entry_comments": {
+          "$ref": "#/$defs/digest"
+        },
+        "entry_comment_history": {
+          "$ref": "#/$defs/digest"
+        },
+        "read_receipts": {
+          "$ref": "#/$defs/digest"
+        },
+        "suggestions": {
+          "$ref": "#/$defs/digest"
+        },
+        "album_photos": {
+          "$ref": "#/$defs/digest"
+        },
+        "album_photo_history": {
+          "$ref": "#/$defs/digest"
+        },
+        "album_comments": {
+          "$ref": "#/$defs/digest"
+        },
+        "sites_import_map": { "$ref": "#/$defs/digest" },
+        "visited_cities": { "$ref": "#/$defs/digest" },
+        "album_photo_locations": { "$ref": "#/$defs/digest" },
+        "album_photo_location_inferences": { "$ref": "#/$defs/digest" },
+        "diary_entry_cities": { "$ref": "#/$defs/digest" },
+        "sites_import_runs": { "$ref": "#/$defs/digest" },
+        "album_comment_delete_history": {
+          "$ref": "#/$defs/digest"
+        },
+        "private_draft_revisions": {
+          "$ref": "#/$defs/digest"
+        },
+        "private_draft_heads": {
+          "$ref": "#/$defs/digest"
+        },
+        "private_draft_files": {
+          "$ref": "#/$defs/digest"
+        },
+        "admin_audit_events": {
+          "$ref": "#/$defs/digest"
+        },
+        "monthly_memories": {
+          "$ref": "#/$defs/digest"
+        },
+        "monthly_memory_events": {
+          "$ref": "#/$defs/digest"
+        },
+        "monthly_memory_sources": {
+          "$ref": "#/$defs/digest"
+        },
+        "monthly_memory_suggestions": {
+          "$ref": "#/$defs/digest"
+        },
+        "monthly_memory_suppressions": {
+          "$ref": "#/$defs/digest"
+        },
+        "catalog_meta": {
+          "$ref": "#/$defs/digest"
+        },
+        "catalog_item_meta": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "excluded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unattached",
+        "unfinished"
+      ],
+      "properties": {
+        "unattached": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unfinished": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "rebuildVariants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "variant"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "variant": {
+            "enum": [
+              "preview",
+              "thumb"
+            ]
+          }
+        }
+      }
+    },
+    "formatVersion": {
+      "const": 2
+    },
+    "includedModules": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 21,
+      "items": {
+        "enum": [
+          "entries",
+          "entry-moods",
+          "stickers",
+          "profiles",
+          "events",
+          "wishes",
+          "small-notes",
+          "daily-moods",
+          "questions",
+          "entry-comments",
+          "notifications",
+          "read-receipts",
+          "suggestions",
+          "album-photos",
+          "monthly-memories",
+          "album-comments",
+          "private-drafts",
+          "admin-audit",
+          "album-comment-deletions",
+          "sites-import",
+          "footprints"
+        ]
+      }
+    },
+    "moduleSchemaVersions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entries",
+        "entry-moods",
+        "stickers"
+      ],
+      "properties": {
+        "entries": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "entry-moods": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "stickers": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "profiles": {
+          "const": 1
+        },
+        "events": {
+          "const": 1
+        },
+        "wishes": {
+          "const": 1
+        },
+        "small-notes": {
+          "const": 1
+        },
+        "daily-moods": {
+          "const": 1
+        },
+        "questions": {
+          "const": 1
+        },
+        "entry-comments": {
+          "const": 1
+        },
+        "notifications": {
+          "const": 1
+        },
+        "read-receipts": {
+          "const": 1
+        },
+        "suggestions": {
+          "const": 1
+        },
+        "album-photos": {
+          "const": 1
+        },
+        "monthly-memories": {
+          "const": 1
+        },
+        "private-drafts": {
+          "const": 1
+        },
+        "album-comments": {
+          "const": 1
+        },
+        "admin-audit": {
+          "const": 1
+        },
+        "sites-import": { "const": 1 },
+        "footprints": { "const": 1 },
+        "album-comment-deletions": {
+          "const": 1
+        }
+      }
+    },
+    "requiredCapabilities": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 21,
+      "items": {
+        "enum": [
+          "entry-v2",
+          "ordered-attachments-v1",
+          "ordered-attachments-v2",
+          "couple-profiles-v1",
+          "special-dates-v1",
+          "shared-wishes-v1",
+          "small-notes-v1",
+          "daily-moods-v1",
+          "questions-reveal-v1",
+          "entry-comments-v1",
+          "notifications-receipts-v1",
+          "shared-suggestions-v1",
+          "album-photos-v1",
+          "monthly-memories-v1",
+          "admin-catalogs-v1",
+          "album-comments-v1",
+          "private-drafts-v1",
+          "admin-audit-v1",
+          "album-comment-deletions-v1",
+          "sites-import-v1",
+          "footprints-v1",
+          "entry-location-v1"
+        ]
+      }
+    },
+    "sourceSchemaVersion": {
+      "enum": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ]
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rows",
+        "sha256"
+      ],
+      "properties": {
+        "rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

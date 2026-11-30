@@ -1,0 +1,4 @@
+{$HEART_DIARY_ORIGIN} {
+    encode zstd gzip
+    reverse_proxy diary:8080
+}

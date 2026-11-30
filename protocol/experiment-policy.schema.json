@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "M1 A00 batch boundary input (path real-resolution is also required)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["workspace", "evidenceRoot", "runId", "phase", "action", "mounts", "environmentKeys"],
+  "properties": {
+    "workspace": {"const": "D:/CODEX/xdbook/m1-workspace"},
+    "evidenceRoot": {"type": "string"},
+    "runId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"},
+    "phase": {"enum": ["Download", "Offline"]},
+    "action": {"enum": ["Preflight", "Resolve", "Fetch", "Build", "Probe", "Fixtures", "Test", "AndroidTest", "Assemble", "Upgrade", "VerifyEvidence"]},
+    "caseName": {"enum": ["A01", "A02"]},
+    "component": {"enum": ["backend", "fixtures"]},
+    "serial": {"type": "string", "maxLength": 0},
+    "environmentKeys": {"type": "array", "items": {"enum": ["SystemRoot", "ComSpec", "TEMP", "TMP", "PATH"]}},
+    "mounts": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["source", "target", "readOnly"], "properties": {"source": {"type": "string"}, "target": {"type": "string"}, "readOnly": {"type": "boolean"}}}}
+  }
+}

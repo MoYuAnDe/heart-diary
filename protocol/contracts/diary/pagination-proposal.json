@@ -1,0 +1,75 @@
+{
+  "id": "diary.pagination",
+  "status": "PROPOSED",
+  "version": 1,
+  "activeIn1050": false,
+  "endpoints": {
+    "entries": {
+      "method": "GET",
+      "path": "/api/v3/entries",
+      "query": {
+        "date": { "type": "date", "optional": true, "exclusiveWith": ["undated"] },
+        "undated": { "type": "string", "values": ["1"], "optional": true, "exclusiveWith": ["date"] },
+        "favorite": { "type": "string", "values": ["1"], "optional": true },
+        "q": { "type": "string", "maxUtf16Units": 200, "optional": true },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 48, "default": 24 },
+        "cursor": { "type": "opaque-string", "optional": true, "exclusiveWith": ["anchorId"] },
+        "anchorId": { "type": "entry-id", "optional": true, "exclusiveWith": ["cursor"] }
+      },
+      "response": {
+        "snapshot": "opaque-string",
+        "entries": "array<entry-card>",
+        "nextCursor": "opaque-string|null"
+      },
+      "entryCard": {
+        "id": "entry-id",
+        "revision": "positive-integer",
+        "orderRevision": "nonnegative-integer",
+        "date": "date|null",
+        "time": "HH:mm|null",
+        "authorRole": "peng|ping|unknown",
+        "textPreview": "string",
+        "textTruncated": "boolean",
+        "mood": "string|null",
+        "moodOptionId": "asset-catalog-id|null",
+        "stickerId": "asset-catalog-id|null",
+        "favorite": "boolean",
+        "memorial": "boolean",
+        "photos": "array<attachmentId,assetId,sortOrder>"
+      }
+    },
+    "days": {
+      "method": "GET",
+      "path": "/api/v3/entry-days",
+      "query": { "month": { "type": "YYYY-MM", "required": true } },
+      "response": {
+        "snapshot": "opaque-string",
+        "days": "array<date,count>",
+        "undatedCount": "nonnegative-integer"
+      }
+    },
+    "history": {
+      "method": "GET",
+      "path": "/api/v3/entries/{id}/history",
+      "query": {
+        "limit": { "type": "integer", "minimum": 1, "maximum": 48, "default": 24 },
+        "cursor": { "type": "opaque-string", "optional": true }
+      },
+      "response": {
+        "snapshot": "opaque-string",
+        "history": "array<historyId,fromRevision,toRevision,actorRole,deleted>",
+        "nextCursor": "opaque-string|null"
+      },
+      "snapshotDetailPath": "/api/v3/entries/{id}/history/{historyId}"
+    }
+  },
+  "maximumPageUtf8Bytes": 262144,
+  "textPreviewMaximumUtf8Bytes": 2048,
+  "proposedErrors": [
+    { "status": 400, "code": "INVALID_QUERY" },
+    { "status": 400, "code": "INVALID_CURSOR" },
+    { "status": 404, "code": "NOT_FOUND" },
+    { "status": 409, "code": "CURSOR_STALE" },
+    { "status": 413, "code": "ENTRY_PAGE_ITEM_TOO_LARGE" }
+  ]
+}

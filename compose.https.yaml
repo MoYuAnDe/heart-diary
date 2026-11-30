@@ -1,0 +1,22 @@
+# Optional public HTTPS gateway. Requires DNS and inbound TCP 80/443.
+services:
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      diary:
+        condition: service_healthy
+    environment:
+      HEART_DIARY_ORIGIN: ${HEART_DIARY_ORIGIN:?Set your exact HTTPS origin in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./ops/self-hosting/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

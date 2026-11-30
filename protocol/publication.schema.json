@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "m1:publication",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocolVersion",
+    "publicationId",
+    "parentPublicationId",
+    "dataRootId",
+    "datasetEpoch",
+    "authGeneration",
+    "dbRelativePath",
+    "mediaRelativePath",
+    "schemaVersion",
+    "rootManifestSha256"
+  ],
+  "properties": {
+    "protocolVersion": {
+      "const": 1
+    },
+    "publicationId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "parentPublicationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "dataRootId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "datasetEpoch": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "authGeneration": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "dbRelativePath": {
+      "type": "string",
+      "pattern": "^roots/[A-Za-z0-9_-]+/db/main\\.sqlite$"
+    },
+    "mediaRelativePath": {
+      "type": "string",
+      "pattern": "^roots/[A-Za-z0-9_-]+/media$"
+    },
+    "schemaVersion": {
+      "enum": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28
+      ]
+    },
+    "rootManifestSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

@@ -1,0 +1,407 @@
+{
+  "fixtures": [
+    {
+      "fixtureId": "entry-chinese",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "合成文字",
+        "why": ""
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-english",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "Hello",
+        "why": ""
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-emoji",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "😀",
+        "why": ""
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-combining",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "é",
+        "why": ""
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-empty",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "",
+        "why": ""
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-ideographic-space",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "　",
+        "why": ""
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-newline",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "\n",
+        "why": ""
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-tab",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "\t",
+        "why": ""
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-bom",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "﻿",
+        "why": ""
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-control-whitespace",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "\u001c",
+        "why": ""
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-null",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": null,
+        "why": ""
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-emoji-3000",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "😀",
+        "why": "",
+        "repeat": 1500
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-emoji-3002",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "😀",
+        "why": "",
+        "repeat": 1501
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "验证正式 v2 正文的 trim、类型、空内容或 UTF-16 边界。"
+    },
+    {
+      "fixtureId": "entry-missing",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "why": ""
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "缺失正文与空字符串按不同输入处理。"
+    },
+    {
+      "fixtureId": "entry-null-why",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "合成文字",
+        "why": null
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "补充说明允许空字符串，要求存在且为字符串。"
+    },
+    {
+      "fixtureId": "entry-photo-only",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "﻿",
+        "why": "",
+        "includePhoto": true
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "trim 后无正文时照片满足内容条件。"
+    },
+    {
+      "fixtureId": "entry-sticker-only",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "",
+        "why": "",
+        "stickerId": "sticker-1"
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "贴纸满足内容条件。"
+    },
+    {
+      "fixtureId": "entry-why-only",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-fields",
+        "text": "",
+        "why": "合成说明"
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "单独说明无法满足正文、照片或贴纸条件。"
+    },
+    {
+      "fixtureId": "entry-wire-multibyte",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-wire",
+        "text": "合成",
+        "trailingSpace": "　",
+        "repeat": 11000,
+        "wireTemplate": "{\"apiVersion\":2,\"operationId\":\"operation-fixture\",\"deviceId\":\"device-a\",\"datasetEpoch\":\"epoch\",\"expectedRevision\":null,\"payload\":{\"entryId\":\"entry-fixture\",\"date\":\"2026-11-11\",\"time\":null,\"text\":\"@text@\",\"why\":\"\",\"mood\":null,\"moodOptionId\":null,\"stickerId\":null,\"favorite\":false,\"memorial\":false,\"photos\":[],\"expectedOrderRevision\":0}}",
+        "utf8Bytes": 33335
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "trim 后字段合法，序列化原请求超过 32,768 UTF-8 字节。"
+    },
+    {
+      "fixtureId": "entry-mood-utf16-vs-codepoints",
+      "business": "field-validation",
+      "input": {
+        "check": "entry-mood",
+        "text": "😀",
+        "repeat": 51
+      },
+      "android": "rejected",
+      "backend": "accepted",
+      "expected": {
+        "android": "rejected",
+        "backend": "accepted"
+      },
+      "status": "known-divergence",
+      "notes": "Kotlin 102 个 UTF-16 单位，Node Schema 51 个码点。"
+    },
+    {
+      "fixtureId": "comment-codepoints",
+      "business": "field-validation",
+      "input": {
+        "check": "comment-text",
+        "text": "😀",
+        "repeat": 200
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "200 个码点边界，UTF-16 为 400。"
+    },
+    {
+      "fixtureId": "comment-too-many-codepoints",
+      "business": "field-validation",
+      "input": {
+        "check": "comment-text",
+        "text": "😀",
+        "repeat": 201
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "超过 200 个码点。"
+    },
+    {
+      "fixtureId": "note-bom",
+      "business": "field-validation",
+      "input": {
+        "check": "note-text",
+        "text": "﻿"
+      },
+      "android": "accepted",
+      "backend": "rejected",
+      "expected": {
+        "android": "accepted",
+        "backend": "rejected"
+      },
+      "status": "known-divergence",
+      "notes": "Kotlin 非空白判定保留 FEFF；Node trim 清除。Android host 用单字素输入核对这一分支。"
+    },
+    {
+      "fixtureId": "note-fullwidth-space",
+      "business": "field-validation",
+      "input": {
+        "check": "note-text",
+        "text": "　"
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "全角空格在两侧均视为纯空白。"
+    },
+    {
+      "fixtureId": "wish-bom",
+      "business": "field-validation",
+      "input": {
+        "check": "wish-text",
+        "text": "﻿"
+      },
+      "android": "accepted",
+      "backend": "rejected",
+      "expected": {
+        "android": "accepted",
+        "backend": "rejected"
+      },
+      "status": "known-divergence",
+      "notes": "Kotlin trim 保留 FEFF；Node trim 清除。"
+    },
+    {
+      "fixtureId": "wish-utf16-limit",
+      "business": "field-validation",
+      "input": {
+        "check": "wish-text",
+        "text": "😀",
+        "repeat": 51
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "愿望文本限制为 100 UTF-16 单位。"
+    },
+    {
+      "fixtureId": "question-tab",
+      "business": "field-validation",
+      "input": {
+        "check": "question-text",
+        "text": "\t"
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "问答用同样的 ECMAScript 空白集合。"
+    },
+    {
+      "fixtureId": "question-combining",
+      "business": "field-validation",
+      "input": {
+        "check": "question-text",
+        "text": "é",
+        "repeat": 1000
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "2000 UTF-16 单位，字素数为 1000。"
+    }
+  ]
+}

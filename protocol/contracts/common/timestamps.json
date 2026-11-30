@@ -1,0 +1,41 @@
+{
+  "status": "PARTIAL",
+  "fields": [
+    {
+      "type": "business-date",
+      "format": "YYYY-MM-DD",
+      "timeZone": "Asia/Shanghai",
+      "nullable": "由字段定义",
+      "notes": "纯日期用于按天显示与分组；业务今天从上海时区计算，传输时保持日期字符串。Node realDate 可接受 0000 年，Android 故事日期要求 1–9999 年。"
+    },
+    {
+      "type": "diary-time",
+      "format": "HH:mm",
+      "timeZone": "与业务日期配合",
+      "nullable": true,
+      "notes": "00:00–23:59。null 或缺省历史时间为未知，历史读取可能保留来源值。"
+    },
+    {
+      "type": "server-timestamp",
+      "format": "UTC ISO 8601",
+      "timeZone": "UTC",
+      "nullable": "由字段定义",
+      "notes": "新业务时间通常由 Date.toISOString() 生成。更新 publishedAt 在服务端严格要求 YYYY-MM-DDTHH:mm:ss.sssZ，Android 使用 Instant.parse；存量字段允许各业务定义的空值和兼容形态。"
+    },
+    {
+      "type": "private-draft-time",
+      "format": "Unix epoch milliseconds",
+      "timeZone": "UTC instant",
+      "nullable": "editedAt 可空，serverTime 必填",
+      "notes": "数值为安全整数。editedAt 由客户端用服务器采样和单调时间估计，服务端归一化异常值。seq 表示同步游标。"
+    },
+    {
+      "type": "album-date",
+      "format": "YYYY | YYYY-MM | YYYY-MM-DD | null",
+      "timeZone": "业务日期",
+      "nullable": true,
+      "notes": "photoDate 与 datePrecision（year/month/day/unknown）配对，原始拍摄时间另有字段。"
+    }
+  ],
+  "fixtures": "../../fixtures/arch-01/timestamps.json"
+}

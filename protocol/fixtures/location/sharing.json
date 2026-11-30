@@ -1,0 +1,63 @@
+{
+  "cases": [
+    {
+      "definition": "upload",
+      "name": "valid-wgs84-origin",
+      "sample": {"generation": 1, "sessionId": "synthetic-location-session", "sequence": 1, "capturedAt": 1800000000000, "latitude": 0, "longitude": 0, "accuracy": 32.4, "intervalSeconds": 15},
+      "valid": true
+    },
+    {
+      "definition": "upload",
+      "name": "latitude-out-of-range",
+      "sample": {"generation": 1, "sessionId": "synthetic-location-session", "sequence": 1, "capturedAt": 1800000000000, "latitude": 90.01, "longitude": 0, "accuracy": 32.4, "intervalSeconds": 15},
+      "valid": false
+    },
+    {
+      "definition": "consent",
+      "name": "role-close-from-bound-device",
+      "sample": {"enabled": false, "operationId": "synthetic-close"},
+      "valid": true
+    },
+    {
+      "definition": "view",
+      "name": "reject-role-override",
+      "sample": {"active": true, "role": "ping"},
+      "valid": false
+    },
+    {
+      "definition": "adminViewConsent",
+      "name": "explicit-admin-grant",
+      "sample": {"enabled": true, "expectedRevision": 1, "operationId": "synthetic-admin-grant"},
+      "valid": true
+    },
+    {
+      "definition": "adminViewConsent",
+      "name": "reject-grant-without-operation-id",
+      "sample": {"enabled": true, "expectedRevision": 1},
+      "valid": false
+    },
+    {
+      "definition": "adminView",
+      "name": "close-admin-view",
+      "sample": {"active": false, "viewId": "synthetic-visible-interval"},
+      "valid": true
+    },
+    {
+      "definition": "adminView",
+      "name": "reject-admin-role-override",
+      "sample": {"active": true, "viewId": "synthetic-visible-interval", "role": "ping"},
+      "valid": false
+    },
+    {
+      "definition": "snapshot",
+      "name": "initial-unshared-state",
+      "sample": {
+        "serverTime": 1800000000000,
+        "pointRetentionSeconds": 86400,
+        "own": {"primary": false, "primaryDeviceName": null, "enabled": false, "consented": false, "revision": 0, "generation": 0, "sessionId": null, "lastSequence": 0, "viewerActive": false, "pointState": "waiting", "point": null},
+        "peer": {"state": "waiting", "point": null}
+      },
+      "valid": true
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+{
+  "baseline": "34fcce79450ca572b0d9453b1d75214150087b25",
+  "task": "ARCH-01-CONTRACTS",
+  "contracts": [
+    {
+      "id": "entry.write.v2",
+      "status": "ACTIVE",
+      "definition": "../entry-v2.schema.json",
+      "scope": "当前正式日记 v2 写入结构，字符及字节语义见共同校验。"
+    },
+    {
+      "id": "entry.write.v1",
+      "status": "DEPRECATED",
+      "definition": "compatibility/README.md",
+      "scope": "较新 Schema 阻止新 v1 写入，历史回执和旧环境保留。",
+      "schema": "../api-v1.schema.json"
+    },
+    {
+      "id": "entry.compatibility.v1",
+      "status": "ACTIVE",
+      "definition": "compatibility/README.md",
+      "scope": "历史、回收站、删除恢复、操作查询及兼容读取。"
+    },
+    {
+      "id": "diary.read.v2",
+      "status": "ACTIVE",
+      "definition": "diary/README.md",
+      "scope": "全量列表及详情，含 ETag。",
+      "schema": "diary/read-current.schema.json"
+    },
+    {
+      "id": "diary.pagination",
+      "status": "ACTIVE",
+      "definition": "diary/pagination-v3.md",
+      "scope": "按日、范围、作者、收藏及正文查询的有界日记卡片，含快照、游标、锚点和 ETag。",
+      "schema": "diary/read-v3.schema.json"
+    },
+    {
+      "id": "diary.days.v3",
+      "status": "ACTIVE",
+      "definition": "diary/pagination-v3.md",
+      "scope": "上海业务日的月度或日期范围标记，响应定义为 days。",
+      "schema": "diary/read-v3.schema.json"
+    },
+    {
+      "id": "diary.history.v3",
+      "status": "ACTIVE",
+      "definition": "diary/pagination-v3.md",
+      "scope": "日记历史索引和所选快照，响应定义为 history 和 historyDetail。",
+      "schema": "diary/read-v3.schema.json"
+    },
+    {
+      "id": "draft.wire",
+      "status": "ACTIVE",
+      "definition": "private-drafts/README.md",
+      "scope": "角色修订、head、历史、附件和完成关联。",
+      "schema": "private-drafts/wire.schema.json"
+    },
+    {
+      "id": "draft.android-content",
+      "status": "PARTIAL",
+      "definition": "private-drafts/README.md",
+      "scope": "11 种 Android 业务内容，与服务端通用对象接受范围不同。",
+      "schema": "private-drafts/android-content.schema.json"
+    },
+    {
+      "id": "common.errors",
+      "status": "ACTIVE",
+      "definition": "common/errors.json",
+      "scope": "业务错误和本机结果处置约定。"
+    },
+    {
+      "id": "common.timestamps",
+      "status": "PARTIAL",
+      "definition": "common/timestamps.json",
+      "scope": "业务日、时刻和各类时间戳。"
+    },
+    {
+      "id": "common.validation",
+      "status": "PARTIAL",
+      "definition": "common/validation-rules.json",
+      "scope": "长度单位、空值和已知双端差异。"
+    },
+    {
+      "id": "common.pagination",
+      "status": "PARTIAL",
+      "definition": "common/pagination.json",
+      "scope": "现有分页习惯及兼容方式。"
+    },
+    {
+      "id": "media.formal",
+      "status": "PARTIAL",
+      "definition": "media/README.md",
+      "scope": "正式媒体及贴纸上传和读取。"
+    },
+    {
+      "id": "entry.comments",
+      "status": "PARTIAL",
+      "definition": "business-index.md",
+      "scope": "日记留言、历史与修订。"
+    },
+    {
+      "id": "notes",
+      "status": "PARTIAL",
+      "definition": "business-index.md",
+      "scope": "小纸条日期、内容与历史。"
+    },
+    {
+      "id": "questions",
+      "status": "ACTIVE",
+      "definition": "business-index.md",
+      "scope": "每日一问、回答与历史。"
+    },
+    {
+      "id": "daily-moods",
+      "status": "ACTIVE",
+      "definition": "business-index.md",
+      "scope": "每日心情及角色槽位。"
+    },
+    {
+      "id": "album",
+      "status": "PARTIAL",
+      "definition": "business-index.md",
+      "scope": "纪念册照片和筛选。"
+    },
+    {
+      "id": "album.comments",
+      "status": "PARTIAL",
+      "definition": "business-index.md",
+      "scope": "纪念册照片子留言。"
+    },
+    {
+      "id": "wishes",
+      "status": "PARTIAL",
+      "definition": "business-index.md",
+      "scope": "愿望及日记关联。"
+    },
+    {
+      "id": "suggestions",
+      "status": "PARTIAL",
+      "definition": "business-index.md",
+      "scope": "建议及管理员处理状态。"
+    },
+    {
+      "id": "notifications",
+      "status": "ACTIVE",
+      "definition": "business-index.md",
+      "scope": "通知、未读快照和游标。"
+    },
+    {
+      "id": "message-events.v2",
+      "status": "ACTIVE",
+      "definition": "common/message-events-v2.md",
+      "scope": "鉴权 SSE 系统提醒、续传水位和已读隔离。"
+    },
+    {
+      "id": "read-receipts",
+      "status": "ACTIVE",
+      "definition": "business-index.md",
+      "scope": "实际可见内容的已读事实。"
+    },
+    {
+      "id": "device-binding",
+      "status": "ACTIVE",
+      "definition": "business-index.md",
+      "scope": "当前安装证明、绑定和会话索引。"
+    },
+    {
+      "id": "android-updates",
+      "status": "PARTIAL",
+      "definition": "business-index.md",
+      "scope": "更新清单与 APK 验证。"
+    },
+    {
+      "id": "location-sharing.v2",
+      "status": "ACTIVE",
+      "definition": "location/README.md",
+      "schema": "location/wire.schema.json",
+      "scope": "位置主设备、本人授权、双方及管理员查看租约、最新位置与保留范围。"
+    },
+    {
+      "id": "admin.authentication.v1",
+      "status": "ACTIVE",
+      "definition": "admin/README.md",
+      "schema": "admin/authentication.schema.json",
+      "scope": "独立管理员会话、登录、退出及 CSRF。"
+    },
+    {
+      "id": "admin.dashboard.v1",
+      "status": "ACTIVE",
+      "definition": "admin/README.md",
+      "schema": "admin/dashboard.schema.json",
+      "scope": "账号、设备、近期审计及运行状态。"
+    },
+    {
+      "id": "admin.devices.v1",
+      "status": "ACTIVE",
+      "definition": "admin/README.md",
+      "schema": "admin/devices.schema.json",
+      "scope": "安装登记、一次性配对、绑定、改绑、撤销及会话。"
+    },
+    {
+      "id": "admin.login-audit.v1",
+      "status": "ACTIVE",
+      "definition": "admin/README.md",
+      "schema": "admin/login-audit.schema.json",
+      "scope": "登录、设备认证、会话及敏感管理操作事件。"
+    },
+    {
+      "id": "admin.deletion-audit.v1",
+      "status": "ACTIVE",
+      "definition": "admin/README.md",
+      "schema": "admin/deletion-audit.schema.json",
+      "scope": "删除及恢复事实、来源、可恢复性和历史缺口。"
+    },
+    {
+      "id": "admin.history.v1",
+      "status": "ACTIVE",
+      "definition": "admin/README.md",
+      "schema": "admin/history.schema.json",
+      "scope": "双方业务记录、完整正文、历史版本、对比和保护媒体。"
+    },
+    {
+      "id": "admin.restore.v1",
+      "status": "ACTIVE",
+      "definition": "admin/README.md",
+      "schema": "admin/restore.schema.json",
+      "scope": "恢复预览、显式确认、原因、新修订和幂等回放。"
+    },
+    {
+      "id": "admin.management.v1",
+      "status": "ACTIVE",
+      "definition": "admin/README.md",
+      "schema": "admin/management.schema.json",
+      "scope": "Web 词库、表情素材、题库和相恋起点。"
+    },
+    {
+      "id": "admin.password.v1",
+      "status": "ACTIVE",
+      "definition": "admin/README.md",
+      "schema": "admin/password.schema.json",
+      "scope": "管理员本人改密、凭据验证和管理员会话撤销。"
+    }
+  ],
+  "fixtures": [
+    "../fixtures/arch-01/diary.json",
+    "../fixtures/arch-01/private-drafts.json",
+    "../fixtures/arch-01/validation.json",
+    "../fixtures/arch-01/timestamps.json",
+    "../fixtures/arch-01/errors.json",
+    "../fixtures/arch-02/diary-pagination.json",
+    "../fixtures/admin/console.json",
+    "../fixtures/location/sharing.json"
+  ]
+}

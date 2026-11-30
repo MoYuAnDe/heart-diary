@@ -1,0 +1,86 @@
+name: Community checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install test runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y age python3-venv
+          python3 -m venv .venv
+          .venv/bin/pip install Pillow==13.0.0
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+      - name: Build the locked SQLite dependency
+        working-directory: backend
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build:native
+      - name: Backend and fresh instance checks
+        working-directory: backend
+        run: |
+          npm test
+          npm run test:self-hosting
+          npm run test:backup
+      - name: Admin names and APK inspection interface
+        run: node --test admin-web/test/member-names.test.mjs tools/test/*.test.mjs
+
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HEART_DIARY_ORIGIN: https://diary.example.com
+      HEART_DIARY_DATA_ROOT: ${{ runner.temp }}/heart-diary-data
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate configuration and build
+        run: |
+          docker compose config --quiet
+          docker compose -f compose.yaml -f compose.https.yaml config --quiet
+          docker compose build diary
+      - name: Initialize an empty instance and check startup
+        run: |
+          docker compose run --rm initialize
+          docker compose run --rm initialize
+          docker compose up -d --wait diary
+          curl --fail --silent --show-error http://127.0.0.1:47880/healthz
+      - name: Stop disposable containers
+        if: always()
+        run: docker compose down
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android build packages
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - name: Build and run Android unit tests
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest

@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heartdiary:diary-read-v3",
+  "title": "Heart Diary v3 read responses",
+  "description": "The entries page is the root. Named definitions cover date markers, history index and selected history snapshot.",
+  "$ref": "#/$defs/entries",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "cursor": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "snapshot": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "nonnegative": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "nullableText": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "nullableDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "time": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "photo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attachmentId",
+        "assetId",
+        "sortOrder"
+      ],
+      "properties": {
+        "attachmentId": {
+          "$ref": "#/$defs/id"
+        },
+        "assetId": {
+          "$ref": "#/$defs/id"
+        },
+        "sortOrder": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["latitude", "longitude", "coordinateSystem", "locatedAt", "accuracyMeters", "approximate", "address", "city"],
+      "properties": {
+        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+        "longitude": {"type": "number", "minimum": -180, "maximum": 180},
+        "coordinateSystem": {"const": "WGS84"},
+        "locatedAt": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "accuracyMeters": {"type": "number", "minimum": 0, "maximum": 100000},
+        "approximate": {"type": "boolean"},
+        "address": {"type": ["string", "null"], "maxLength": 280},
+        "city": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["code", "name"],
+          "properties": {
+            "code": {"type": "string", "pattern": "^[0-9]{6}$"},
+            "name": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "orderRevision",
+        "date",
+        "time",
+        "authorRole",
+        "textPreview",
+        "textTruncated",
+        "mood",
+        "moodOptionId",
+        "stickerId",
+        "favorite",
+        "memorial",
+        "photos"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "orderRevision": {
+          "$ref": "#/$defs/nonnegative"
+        },
+        "date": {
+          "$ref": "#/$defs/nullableDate"
+        },
+        "time": {
+          "$ref": "#/$defs/time"
+        },
+        "authorRole": {
+          "enum": [
+            "peng",
+            "ping",
+            "unknown"
+          ]
+        },
+        "textPreview": {
+          "type": "string"
+        },
+        "textTruncated": {
+          "type": "boolean"
+        },
+        "mood": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "moodOptionId": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "stickerId": {
+          "$ref": "#/$defs/nullableText"
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "memorial": {
+          "type": "boolean"
+        },
+        "location": {
+          "$ref": "#/$defs/location"
+        },
+        "photos": {
+          "type": "array",
+          "maxItems": 9,
+          "items": {
+            "$ref": "#/$defs/photo"
+          }
+        },
+        "assetId": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "entries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot",
+        "entries",
+        "nextCursor"
+      ],
+      "properties": {
+        "snapshot": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "entries": {
+          "type": "array",
+          "maxItems": 48,
+          "items": {
+            "$ref": "#/$defs/entry"
+          }
+        },
+        "nextCursor": {
+          "$ref": "#/$defs/cursor"
+        }
+      }
+    },
+    "day": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "count"
+      ],
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "count": {
+          "$ref": "#/$defs/revision"
+        }
+      }
+    },
+    "days": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot",
+        "days",
+        "undatedCount"
+      ],
+      "properties": {
+        "snapshot": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "days": {
+          "type": "array",
+          "maxItems": 366,
+          "items": {
+            "$ref": "#/$defs/day"
+          }
+        },
+        "undatedCount": {
+          "$ref": "#/$defs/nonnegative"
+        }
+      }
+    },
+    "historyItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "historyId",
+        "fromRevision",
+        "toRevision",
+        "actorRole",
+        "deleted"
+      ],
+      "properties": {
+        "historyId": {
+          "$ref": "#/$defs/id"
+        },
+        "fromRevision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "toRevision": {
+          "$ref": "#/$defs/revision"
+        },
+        "actorRole": {
+          "enum": [
+            "peng",
+            "ping",
+            "admin"
+          ]
+        },
+        "deleted": {
+          "type": "boolean"
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot",
+        "history",
+        "nextCursor"
+      ],
+      "properties": {
+        "snapshot": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "history": {
+          "type": "array",
+          "maxItems": 48,
+          "items": {
+            "$ref": "#/$defs/historyItem"
+          }
+        },
+        "nextCursor": {
+          "$ref": "#/$defs/cursor"
+        }
+      }
+    },
+    "historyDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "historyId",
+        "fromRevision",
+        "toRevision",
+        "actorRole",
+        "snapshot"
+      ],
+      "properties": {
+        "historyId": {
+          "$ref": "#/$defs/id"
+        },
+        "fromRevision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "toRevision": {
+          "$ref": "#/$defs/revision"
+        },
+        "actorRole": {
+          "enum": [
+            "peng",
+            "ping",
+            "admin"
+          ]
+        },
+        "snapshot": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entry",
+            "links",
+            "deleted"
+          ],
+          "properties": {
+            "entry": {
+              "type": "object"
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "deleted": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

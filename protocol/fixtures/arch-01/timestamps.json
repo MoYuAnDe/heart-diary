@@ -1,0 +1,111 @@
+{
+  "fixtures": [
+    {
+      "fixtureId": "shanghai-midnight",
+      "business": "date-time",
+      "input": {
+        "check": "business-day",
+        "instant": "2026-11-09T16:00:00.000Z"
+      },
+      "android": "2026-11-10",
+      "backend": "2026-11-10",
+      "expected": "2026-11-10",
+      "status": "consistent",
+      "notes": "UTC 日期不同，上海 00:00 已进入次日。"
+    },
+    {
+      "fixtureId": "shanghai-last-minute",
+      "business": "date-time",
+      "input": {
+        "check": "business-day",
+        "instant": "2026-11-10T15:59:59.999Z"
+      },
+      "android": "2026-11-10",
+      "backend": "2026-11-10",
+      "expected": "2026-11-10",
+      "status": "consistent",
+      "notes": "上海 23:59。"
+    },
+    {
+      "fixtureId": "utc-midnight",
+      "business": "date-time",
+      "input": {
+        "check": "business-day",
+        "instant": "2026-11-10T00:00:00.000Z"
+      },
+      "android": "2026-11-10",
+      "backend": "2026-11-10",
+      "expected": "2026-11-10",
+      "status": "consistent",
+      "notes": "UTC 00:00 对应上海上午。"
+    },
+    {
+      "fixtureId": "date-leap",
+      "business": "date-time",
+      "input": {
+        "check": "date",
+        "value": "2024-02-29"
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "有效闰日。"
+    },
+    {
+      "fixtureId": "date-nonleap",
+      "business": "date-time",
+      "input": {
+        "check": "date",
+        "value": "2026-02-29"
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "无效闰日。"
+    },
+    {
+      "fixtureId": "date-null",
+      "business": "date-time",
+      "input": {
+        "check": "date",
+        "value": null
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "要求具体业务日期的校验拒绝 null；读取字段各自定义可空。"
+    },
+    {
+      "fixtureId": "date-year-zero",
+      "business": "date-time",
+      "input": {
+        "check": "date",
+        "value": "0000-01-01"
+      },
+      "android": "rejected",
+      "backend": "accepted",
+      "expected": {
+        "android": "rejected",
+        "backend": "accepted"
+      },
+      "status": "known-divergence",
+      "notes": "Android 故事日期只承认 1–9999 年，Node realDate 允许 0000。"
+    },
+    {
+      "fixtureId": "date-not-instant",
+      "business": "date-time",
+      "input": {
+        "check": "date",
+        "value": "2026-11-10T00:00:00.000Z"
+      },
+      "android": "rejected",
+      "backend": "rejected",
+      "expected": "rejected",
+      "status": "consistent",
+      "notes": "业务日期解析器拒绝整段 UTC 时间戳。"
+    }
+  ]
+}

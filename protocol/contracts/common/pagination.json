@@ -1,0 +1,76 @@
+{
+  "status": "PARTIAL",
+  "current": [
+    {
+      "contract": "diary.read.v2",
+      "style": "full-list",
+      "request": [],
+      "response": "entries",
+      "limit": null,
+      "notes": "列表和现有历史均全量，Android JSON 流上限 1,220,000 字节。"
+    },
+    {
+      "contract": "diary.pagination",
+      "style": "snapshot-bound opaque cursor",
+      "request": ["date|undated|from/to", "author", "favorite", "q", "limit", "cursor|anchorId"],
+      "response": "snapshot + entries + nextCursor",
+      "limit": 48,
+      "notes": "默认 24 条，每页最多 262,144 UTF-8 字节。日期标记和历史读取见 diary/pagination-v3.md。"
+    },
+    {
+      "contract": "notes",
+      "style": "opaque cursor",
+      "request": [
+        "date",
+        "cursor"
+      ],
+      "response": "nextCursor",
+      "limit": 20,
+      "notes": "cursor 解码后的锚点在指定日期域核验。日期和分页仍独立。"
+    },
+    {
+      "contract": "questions",
+      "style": "business date boundary",
+      "request": [
+        "view",
+        "cursor"
+      ],
+      "response": "nextCursor",
+      "limit": 20,
+      "notes": "只在历史视图分页，返回值是日期。"
+    },
+    {
+      "contract": "album",
+      "style": "filter-bound keyset",
+      "request": [
+        "year|month|date",
+        "cursor"
+      ],
+      "response": "nextCursor",
+      "limit": 36,
+      "notes": "游标绑定筛选标签及最后照片的排序键，按照片日期、顺序、时间和 ID。"
+    },
+    {
+      "contract": "notifications",
+      "style": "createdAt and id boundary",
+      "request": [
+        "scope",
+        "cursor"
+      ],
+      "response": "nextCursor",
+      "limit": 20,
+      "notes": "未读 snapshot 为确认使用的签名字段，与翻页 cursor 分离。"
+    },
+    {
+      "contract": "draft.wire",
+      "style": "role-scoped numeric sequence",
+      "request": [
+        "after"
+      ],
+      "response": "cursor + more",
+      "limit": 32,
+      "notes": "以服务端 seq 为界，head 与历史分开读取，另有序列化字节预算。"
+    }
+  ],
+  "proposed": "../diary/pagination-proposal.json"
+}

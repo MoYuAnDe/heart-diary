@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heart-diary:private-drafts:android-content:1050",
+  "title": "PARTIAL — 1050 Android 草稿投影",
+  "description": "Android 产生的规范化 active content。按线上 kind 选择 $defs 中的 body 结构。服务端目前校验 content 为对象，内部业务字段、附件对应关系及应用条件另见 README.md。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["body", "fileMimes", "fileAssets"],
+  "properties": {
+    "body": {"type": "object"},
+    "fileMimes": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/mime"}},
+    "fileAssets": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/assetId"}}
+  },
+  "$defs": {
+    "mime": {"enum": ["image/png", "image/jpeg", "image/webp"], "description": "同步外层允许的 MIME。Android 的角色下载和原件导入另有限制。"},
+    "assetId": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$"},
+    "diaryId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"},
+    "targetId": {"type": "string", "pattern": "^[A-Za-z0-9_:.@-]{1,160}$"},
+    "nullableTargetId": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9_:.@-]{1,160}$"},
+    "nullableDiaryId": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"},
+    "revision": {"type": ["integer", "null"], "minimum": 1},
+    "role": {"enum": ["peng", "ping"]},
+    "diaryFields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "time", "text", "why", "mood", "moodOptionId", "stickerId", "favorite", "memorial"],
+      "properties": {
+        "date": {"type": "string", "description": "日历日期，Android 调用 LocalDate.parse。"},
+        "time": {"type": ["string", "null"], "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"},
+        "text": {"type": "string", "description": "草稿字段 UTF-8 至多 1000000 字节。"},
+        "why": {"type": "string", "description": "草稿字段 UTF-8 至多 1000000 字节。"},
+        "mood": {"type": ["string", "null"], "description": "Android 至多 100 个 UTF-16 单位。"},
+        "moodOptionId": {"$ref": "#/$defs/nullableDiaryId"},
+        "stickerId": {"$ref": "#/$defs/nullableDiaryId"},
+        "favorite": {"type": "boolean"},
+        "memorial": {"type": "boolean"},
+        "location": {"$ref": "#/$defs/diaryLocation"},
+        "locationChanged": {"type": "boolean"}
+      }
+    },
+    "diaryLocation": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["latitude", "longitude", "coordinateSystem", "locatedAt", "accuracyMeters", "approximate"],
+      "properties": {
+        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+        "longitude": {"type": "number", "minimum": -180, "maximum": 180},
+        "coordinateSystem": {"const": "WGS84"},
+        "locatedAt": {"type": "integer", "minimum": 1},
+        "accuracyMeters": {"type": "number", "minimum": 0, "description": "Android 还要求大于零。"},
+        "approximate": {"type": "boolean"},
+        "address": {"type": ["string", "null"], "maxLength": 280},
+        "city": {
+          "type": ["object", "null"],
+          "required": ["code", "name"],
+          "additionalProperties": false,
+          "properties": {
+            "code": {"type": "string", "pattern": "^[0-9]{6}$"},
+            "name": {"type": "string"}
+          }
+        }
+      }
+    },
+    "diaryPhoto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sha256", "mime"],
+      "properties": {
+        "id": {"$ref": "#/$defs/diaryId"},
+        "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "mime": {"$ref": "#/$defs/mime"},
+        "sharedAssetId": {"$ref": "#/$defs/diaryId"}
+      }
+    },
+    "diary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fields", "sharedRevision", "sharedOrderRevision", "createdAt", "photos"],
+      "properties": {
+        "fields": {"$ref": "#/$defs/diaryFields"},
+        "sharedRevision": {"$ref": "#/$defs/revision"},
+        "sharedOrderRevision": {"type": "integer", "minimum": 0},
+        "createdAt": {"type": "integer"},
+        "photos": {"type": "array", "maxItems": 9, "items": {"$ref": "#/$defs/diaryPhoto"}}
+      }
+    },
+    "notes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "stickerId", "businessDate", "revision"],
+      "properties": {
+        "id": {"$ref": "#/$defs/targetId"},
+        "text": {"type": "string"},
+        "stickerId": {"type": "string"},
+        "businessDate": {"type": "string"},
+        "revision": {"$ref": "#/$defs/revision"}
+      }
+    },
+    "questions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["assignmentId", "date", "question", "text", "answerId", "revision"],
+      "properties": {
+        "assignmentId": {"$ref": "#/$defs/targetId"},
+        "date": {"type": "string", "format": "date"},
+        "question": {"type": "string"},
+        "text": {"type": "string"},
+        "answerId": {"$ref": "#/$defs/nullableTargetId"},
+        "revision": {"$ref": "#/$defs/revision"}
+      }
+    },
+    "comments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "stickerId", "moodOptionId", "entryId", "revision"],
+      "properties": {
+        "id": {"$ref": "#/$defs/targetId"},
+        "text": {"type": "string"},
+        "stickerId": {"type": "string"},
+        "moodOptionId": {"type": "string"},
+        "entryId": {"$ref": "#/$defs/targetId"},
+        "revision": {"$ref": "#/$defs/revision"}
+      }
+    },
+    "albumComments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "photoId", "revision"],
+      "properties": {
+        "id": {"$ref": "#/$defs/targetId"},
+        "text": {"type": "string"},
+        "photoId": {"$ref": "#/$defs/targetId"},
+        "revision": {"$ref": "#/$defs/revision"}
+      }
+    },
+    "wishes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "entryId", "doneDate", "done", "revision"],
+      "properties": {
+        "id": {"$ref": "#/$defs/targetId"},
+        "text": {"type": "string"},
+        "entryId": {"type": "string"},
+        "doneDate": {"type": "string"},
+        "done": {"type": "boolean"},
+        "revision": {"$ref": "#/$defs/revision"}
+      }
+    },
+    "suggestions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "description", "status", "processingNote", "statusChanged", "processingNoteChanged", "revision"],
+      "properties": {
+        "id": {"$ref": "#/$defs/targetId"},
+        "title": {"type": "string"},
+        "description": {"type": "string"},
+        "status": {"type": "string"},
+        "processingNote": {"type": "string"},
+        "statusChanged": {"type": "boolean"},
+        "processingNoteChanged": {"type": "boolean"},
+        "revision": {"$ref": "#/$defs/revision"}
+      }
+    },
+    "couple": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["target", "name", "date", "avatar", "revision"],
+      "properties": {
+        "target": {"$ref": "#/$defs/role"},
+        "name": {"type": "string"},
+        "date": {"type": "string"},
+        "avatar": {"$ref": "#/$defs/nullableTargetId"},
+        "revision": {"$ref": "#/$defs/revision"},
+        "originalAssetId": {"$ref": "#/$defs/assetId"}
+      }
+    },
+    "events": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "date", "endDate", "annual", "meeting", "revision"],
+      "properties": {
+        "id": {"$ref": "#/$defs/targetId"},
+        "title": {"type": "string"},
+        "date": {"type": "string"},
+        "endDate": {"type": "string"},
+        "annual": {"type": "boolean"},
+        "meeting": {"type": "boolean"},
+        "revision": {"$ref": "#/$defs/revision"}
+      }
+    },
+    "moods": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "role", "moodKey", "id", "revision"],
+      "properties": {
+        "date": {"type": "string", "format": "date"},
+        "role": {"$ref": "#/$defs/role"},
+        "moodKey": {"type": "string"},
+        "id": {"$ref": "#/$defs/nullableTargetId"},
+        "revision": {"$ref": "#/$defs/revision"}
+      }
+    },
+    "album": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "batchId", "date", "precision", "caption", "filename", "version", "batchOrder", "revision"],
+      "properties": {
+        "id": {"$ref": "#/$defs/targetId"},
+        "batchId": {"$ref": "#/$defs/targetId"},
+        "date": {"type": "string"},
+        "precision": {"type": "string"},
+        "caption": {"type": "string"},
+        "filename": {"type": "string"},
+        "version": {"const": 1},
+        "batchOrder": {"type": "integer", "minimum": 0},
+        "revision": {"$ref": "#/$defs/revision"},
+        "originalAssetId": {"$ref": "#/$defs/assetId"}
+      }
+    }
+  }
+}

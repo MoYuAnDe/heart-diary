@@ -1,0 +1,345 @@
+{
+  "status": "ACTIVE",
+  "scope": "1050 业务 JSON API 的关键错误及客户端处理约定，分发表述见业务索引。",
+  "wire": {
+    "errorBody": {
+      "code": "string"
+    },
+    "successCommand": {
+      "status": "integer HTTP status",
+      "result": "endpoint-specific object",
+      "replayed": "boolean"
+    },
+    "receipt": {
+      "path": "GET /api/v1/operations/{operationId}",
+      "body": {
+        "status": "integer original HTTP status",
+        "result": "endpoint-specific object"
+      },
+      "scope": "role + deviceId + datasetEpoch + operationId"
+    },
+    "notModified": "304，正文为空。"
+  },
+  "policy": "分类为文档用语。重试同时依据端点、业务 code、原请求状态和身份作用域。原请求冻结后不可换 operationId、mutationId 或正文来探测结果。",
+  "errors": [
+    {
+      "httpStatus": 400,
+      "codes": [
+        "INVALID_JSON",
+        "INVALID_COMMAND",
+        "INVALID_QUERY",
+        "INVALID_CURSOR",
+        "INVALID_ENTRY",
+        "EMPTY_ENTRY",
+        "INVALID_DRAFT_ID",
+        "INVALID_DRAFT_MUTATION",
+        "INVALID_DRAFT_ATTACHMENT",
+        "INVALID_DRAFT_SUBMISSION",
+        "INVALID_UPLOAD"
+      ],
+      "category": "VALIDATION_FAILED",
+      "meaning": "请求结构、内容、查询或端点参数未通过校验。",
+      "retry": "修正输入后明确提交。",
+      "reauthenticate": "否",
+      "queryOriginal": "若同一冻结请求曾发生结果未知，先核对原请求。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 401,
+      "codes": [
+        "UNAUTHENTICATED"
+      ],
+      "category": "AUTHENTICATION_FAILED",
+      "meaning": "缺少会话，或会话、活动设备、有效期及数据／认证代次失效。",
+      "retry": "重新认证后可读；写入须重新核对原作用域。",
+      "reauthenticate": "是",
+      "queryOriginal": "恢复同一作用域后核对待确认 operationId。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 401,
+      "codes": [
+        "DEVICE_BINDING_REQUIRED"
+      ],
+      "category": "AUTHENTICATION_FAILED",
+      "meaning": "服务端要求普通角色使用已绑定安装身份。",
+      "retry": "完成有效绑定并重新确认账号。",
+      "reauthenticate": "是，包含安装绑定",
+      "queryOriginal": "身份变化时保留原请求供复核。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 401,
+      "codes": [
+        "INVALID_LOGIN"
+      ],
+      "category": "AUTHENTICATION_FAILED",
+      "meaning": "登录凭据未通过验证。",
+      "retry": "用户更正凭据，遵守登录节流。",
+      "reauthenticate": "是",
+      "queryOriginal": "登录失败本身无业务回执。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 403,
+      "codes": [
+        "FORBIDDEN",
+        "DEVICE_MISMATCH"
+      ],
+      "category": "PERMISSION_DENIED",
+      "meaning": "角色或资源权限不符，或请求设备与认证设备不一致。",
+      "retry": "需要人工核对权限和归属。",
+      "reauthenticate": "仅在会话或绑定有变化时",
+      "queryOriginal": "禁止换身份发送原冻结请求。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 404,
+      "codes": [
+        "NOT_FOUND"
+      ],
+      "category": "RESOURCE_NOT_FOUND",
+      "meaning": "资源不存在或对调用者不可见；回执查询的 404 只说明当前作用域无匹配回执。",
+      "retry": "读取可在权限或资源变化后重试；写入查原因。",
+      "reauthenticate": "通常否",
+      "queryOriginal": "若写入结果未知，保留原请求并核对作用域。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 409,
+      "codes": [
+        "REVISION_CONFLICT"
+      ],
+      "category": "REVISION_CONFLICT",
+      "meaning": "当前业务修订或照片顺序修订不同。",
+      "retry": "刷新权威状态，用户核对后选择操作。",
+      "reauthenticate": "否",
+      "queryOriginal": "有未确认原请求时先查回执。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 400,
+      "codes": [
+        "DAY_CHANGED",
+        "FUTURE_DATE"
+      ],
+      "category": "VALIDATION_FAILED",
+      "meaning": "每日一问的分配日与上海当天不符，或指定了端点不允许的未来日期。",
+      "retry": "先读取当前业务日，再由用户确认目标日期。",
+      "reauthenticate": "否",
+      "queryOriginal": "未知结果按原日期和原 operationId 核对。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 409,
+      "codes": [
+        "DAY_CHANGED"
+      ],
+      "category": "REVISION_CONFLICT",
+      "meaning": "小纸条或心情的请求日期不符合本次写入的业务日规则。",
+      "retry": "保留原日期和表单。由用户核对当前日期与目标。",
+      "reauthenticate": "否",
+      "queryOriginal": "原命令结果未知时仍查原回执。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 409,
+      "codes": [
+        "ENTRY_DELETED",
+        "ENTRY_PURGED"
+      ],
+      "category": "REVISION_CONFLICT",
+      "meaning": "日记已处于回收站或已彻底清除。",
+      "retry": "按相应权限查看回收站或终态。原写入保留供复核。",
+      "reauthenticate": "否",
+      "queryOriginal": "先确认原回执，再决定后续操作。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 409,
+      "codes": [
+        "DATASET_CHANGED"
+      ],
+      "category": "REVISION_CONFLICT",
+      "meaning": "请求 epoch 与当前服务端数据代次不符。",
+      "retry": "重新确认作用域，进入旧内容复核。",
+      "reauthenticate": "是，重新确认作用域",
+      "queryOriginal": "原请求保留在原 epoch。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 409,
+      "codes": [
+        "IDEMPOTENCY_MISMATCH"
+      ],
+      "category": "REVISION_CONFLICT",
+      "meaning": "已知 operationId 或 mutationId 携带不同请求内容。",
+      "retry": "停止提交并比对原请求。",
+      "reauthenticate": "否",
+      "queryOriginal": "查原标识及作用域，保留原字节。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 409,
+      "codes": [
+        "DRAFT_REVISION_REQUIRED",
+        "DRAFT_RECEIPT_REQUIRED",
+        "DRAFT_SUBMISSION_TARGET_MISMATCH",
+        "DRAFT_ALREADY_SUBMITTED"
+      ],
+      "category": "REVISION_CONFLICT",
+      "meaning": "缺原草稿修订／完成证明，目标不符，或草稿已完成。",
+      "retry": "核对原修订、正式对象和完成结果。",
+      "reauthenticate": "否",
+      "queryOriginal": "查原 operationId、草稿 head 或历史。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 409,
+      "codes": [
+        "DRAFT_ANCESTRY_CYCLE",
+        "DRAFT_ATTACHMENT_MISSING"
+      ],
+      "category": "REVISION_CONFLICT",
+      "meaning": "草稿祖先链成环或当前角色缺附件。",
+      "retry": "成环需复核；缺附件可先补齐原 SHA 文件，再重试同一 mutation。",
+      "reauthenticate": "否",
+      "queryOriginal": "保留原 mutationId 和正文。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 409,
+      "codes": [
+        "UPLOAD_BUSY",
+        "UPLOAD_NOT_RECEIVED",
+        "MEDIA_NOT_READY"
+      ],
+      "category": "RATE_OR_BUSY",
+      "meaning": "媒体 intent 正在写、尚未收齐，或文件尚未确认。",
+      "retry": "按原 intent 状态重试或等待。",
+      "reauthenticate": "否",
+      "queryOriginal": "关联正式命令结果未知时查原 operationId。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 413,
+      "codes": [
+        "REQUEST_TOO_LARGE",
+        "ORIGINAL_TOO_LARGE"
+      ],
+      "category": "PAYLOAD_TOO_LARGE",
+      "meaning": "请求体或原件超过端点字节预算。",
+      "retry": "输入改变后再提交；保留原稿。",
+      "reauthenticate": "否",
+      "queryOriginal": "之前曾结果未知时先查原请求。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 416,
+      "codes": [
+        "INVALID_RANGE"
+      ],
+      "category": "VALIDATION_FAILED",
+      "meaning": "文件范围无效或越界。",
+      "retry": "复核大小后更正 Range 或完整读取。",
+      "reauthenticate": "否",
+      "queryOriginal": "无需查写入。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 422,
+      "codes": [
+        "DRAFT_ATTACHMENT_HASH_MISMATCH",
+        "CONTENT_IDENTITY_MISMATCH"
+      ],
+      "category": "VALIDATION_FAILED",
+      "meaning": "上传原字节与身份摘要或大小不符。",
+      "retry": "复核原字节再按已验证身份传输。",
+      "reauthenticate": "否",
+      "queryOriginal": "保留附件与冻结请求。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 426,
+      "codes": [
+        "CLIENT_UPGRADE_REQUIRED"
+      ],
+      "category": "CLIENT_UPGRADE_REQUIRED",
+      "meaning": "当前服务端要求使用较新日记写入协议。",
+      "retry": "升级后重新判断原命令兼容性。",
+      "reauthenticate": "通常否",
+      "queryOriginal": "保留并核对原 operationId。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 426,
+      "codes": [
+        "SCHEMA_UPGRADE_REQUIRED"
+      ],
+      "category": "CLIENT_UPGRADE_REQUIRED",
+      "meaning": "当前服务发布 Schema 缺少该端点或提交关联所需能力。",
+      "retry": "能力可用后再尝试，同步暂存本机。",
+      "reauthenticate": "通常否",
+      "queryOriginal": "保持原标识，核对是否已有原操作结果。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 429,
+      "codes": [
+        "LOGIN_THROTTLED",
+        "DEVICE_CHALLENGE_THROTTLED",
+        "DEVICE_REGISTRATION_UNAVAILABLE"
+      ],
+      "category": "RATE_OR_BUSY",
+      "meaning": "登录、安装挑战或注册受节流或容量限制。",
+      "retry": "等待并重新发起受限的认证步骤。",
+      "reauthenticate": "按认证步骤",
+      "queryOriginal": "已冻结业务命令独立保留。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 503,
+      "codes": [
+        "MAINTENANCE",
+        "TRANSACTION_ABORTED",
+        "INTERNAL_FAILURE"
+      ],
+      "category": "RATE_OR_BUSY",
+      "meaning": "维护门禁、明确回滚或内部失败。",
+      "retry": "读取可退避。写入根据具体 code 和原操作状态决定。",
+      "reauthenticate": "通常否",
+      "queryOriginal": "未知结果先查原 operationId 或 mutationId。",
+      "keepLocalDraft": true
+    },
+    {
+      "httpStatus": 503,
+      "codes": [
+        "MEDIA_INTEGRITY_FAILURE",
+        "ORIGINAL_INTEGRITY_FAILURE",
+        "UPLOAD_STATE_INTEGRITY_FAILURE",
+        "DRAFT_ATTACHMENT_INTEGRITY_FAILURE"
+      ],
+      "category": "RESULT_UNKNOWN",
+      "meaning": "媒体或草稿附件未通过存储完整性验证。",
+      "retry": "等待复核完整性，保留原件和状态。",
+      "reauthenticate": "通常否",
+      "queryOriginal": "有关联正式写入且结果未知时查原回执。",
+      "keepLocalDraft": true
+    }
+  ],
+  "localOutcomes": [
+    {
+      "httpStatus": null,
+      "codes": [
+        "IOException",
+        "RESPONSE_LIMIT"
+      ],
+      "category": "NETWORK_UNAVAILABLE / RESULT_UNKNOWN",
+      "meaning": "客户端传输、读取或代理异常可能没有可解析业务响应。RESPONSE_LIMIT 是客户端异常标识。",
+      "retry": "读取可重试。写入沿原命令的回执与重试策略。",
+      "reauthenticate": "由独立认证结果决定",
+      "queryOriginal": "已冻结写入查询原 operationId，草稿核对原 mutationId。",
+      "keepLocalDraft": true
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heart-diary:entry-read-current",
+  "title": "1050 日记 v2 读取",
+  "description": "ACTIVE。列表 200 正文。$defs.entry 是列表与详情的共同字段，详情另有 activityNotifications。此 Schema 描述可读取的结构，用于契约测试。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entries"],
+  "properties": {
+    "entries": { "type": "array", "items": { "$ref": "#/$defs/entry" } }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "description": "服务端保留历史扩展字段和已知字段的缺省状态。保存请求使用独立的 entry-v2 Schema。",
+      "required": ["id", "revision", "orderRevision"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "revision": { "type": "integer", "minimum": 1 },
+        "orderRevision": { "type": "integer", "minimum": 0 },
+        "apiVersion": { "type": "integer" },
+        "date": { "type": ["string", "null"] },
+        "time": { "type": ["string", "null"] },
+        "text": { "type": ["string", "null"] },
+        "why": { "type": ["string", "null"] },
+        "mood": { "type": ["string", "null"] },
+        "moodOptionId": { "type": ["string", "null"] },
+        "stickerId": { "type": ["string", "null"] },
+        "location": { "$ref": "#/$defs/location" },
+        "favorite": { "type": ["boolean", "null"] },
+        "memorial": { "type": ["boolean", "null"] },
+        "owner_role": { "type": ["string", "null"] },
+        "authorRole": { "type": ["string", "null"] },
+        "author": { "type": ["integer", "null"] },
+        "legacyOrder": { "type": ["integer", "null"] },
+        "legacyMetadata": { "type": ["object", "null"] },
+        "assetId": { "type": ["string", "null"] },
+        "photos": {
+          "type": ["array", "null"],
+          "maxItems": 9,
+          "items": { "$ref": "#/$defs/photo" }
+        },
+        "activityNotifications": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/notificationRef" }
+        }
+      }
+    },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["latitude", "longitude", "coordinateSystem", "locatedAt", "accuracyMeters", "approximate", "address", "city"],
+      "properties": {
+        "latitude": {"type": "number", "minimum": -90, "maximum": 90},
+        "longitude": {"type": "number", "minimum": -180, "maximum": 180},
+        "coordinateSystem": {"const": "WGS84"},
+        "locatedAt": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "accuracyMeters": {"type": "number", "minimum": 0, "maximum": 100000},
+        "approximate": {"type": "boolean"},
+        "address": {"type": ["string", "null"], "maxLength": 280},
+        "city": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["code", "name"],
+          "properties": {
+            "code": {"type": "string", "pattern": "^[0-9]{6}$"},
+            "name": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "photo": {
+      "type": "object",
+      "required": ["attachmentId", "assetId"],
+      "properties": {
+        "attachmentId": { "type": "string", "minLength": 1 },
+        "assetId": { "type": "string", "minLength": 1 },
+        "sortOrder": { "type": ["integer", "null"] }
+      }
+    },
+    "notificationRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "revision"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "revision": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

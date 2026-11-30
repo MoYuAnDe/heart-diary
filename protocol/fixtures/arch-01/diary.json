@@ -1,0 +1,347 @@
+{
+  "fixtures": [
+    {
+      "fixtureId": "diary-empty",
+      "business": "diary-read",
+      "input": {
+        "check": "diary-list",
+        "response": {
+          "entries": []
+        }
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "空数据的列表包裹仍含 entries。"
+    },
+    {
+      "fixtureId": "diary-single",
+      "business": "diary-read",
+      "input": {
+        "check": "diary-list",
+        "response": {
+          "entries": [
+            {
+              "id": "entry-single",
+              "date": "2026-11-10",
+              "text": "合成日记",
+              "revision": 1,
+              "orderRevision": 0,
+              "authorRole": "peng",
+              "owner_role": "peng",
+              "author": 0,
+              "favorite": true,
+              "why": "合成说明",
+              "apiVersion": 2
+            }
+          ]
+        }
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "单条 v2 日记及归属、收藏投影。"
+    },
+    {
+      "fixtureId": "diary-same-day-order",
+      "business": "diary-read",
+      "input": {
+        "check": "diary-list",
+        "sourceEntries": [
+          {
+            "id": "entry-time-null",
+            "date": "2026-11-10",
+            "text": "合成日记",
+            "revision": 1,
+            "orderRevision": 0,
+            "time": null,
+            "legacyOrder": 0
+          },
+          {
+            "id": "entry-b",
+            "date": "2026-11-10",
+            "text": "合成日记",
+            "revision": 1,
+            "orderRevision": 0,
+            "time": "18:30",
+            "legacyOrder": 1
+          },
+          {
+            "id": "entry-morning",
+            "date": "2026-11-10",
+            "text": "合成日记",
+            "revision": 1,
+            "orderRevision": 0,
+            "time": "08:01",
+            "legacyOrder": 0
+          },
+          {
+            "id": "entry-a",
+            "date": "2026-11-10",
+            "text": "合成日记",
+            "revision": 1,
+            "orderRevision": 0,
+            "time": "18:30",
+            "legacyOrder": 1,
+            "favorite": true
+          }
+        ],
+        "response": {
+          "entries": [
+            {
+              "id": "entry-a",
+              "date": "2026-11-10",
+              "text": "合成日记",
+              "revision": 1,
+              "orderRevision": 0,
+              "time": "18:30",
+              "legacyOrder": 1,
+              "favorite": true
+            },
+            {
+              "id": "entry-b",
+              "date": "2026-11-10",
+              "text": "合成日记",
+              "revision": 1,
+              "orderRevision": 0,
+              "time": "18:30",
+              "legacyOrder": 1
+            },
+            {
+              "id": "entry-morning",
+              "date": "2026-11-10",
+              "text": "合成日记",
+              "revision": 1,
+              "orderRevision": 0,
+              "time": "08:01",
+              "legacyOrder": 0
+            },
+            {
+              "id": "entry-time-null",
+              "date": "2026-11-10",
+              "text": "合成日记",
+              "revision": 1,
+              "orderRevision": 0,
+              "time": null,
+              "legacyOrder": 0
+            }
+          ]
+        },
+        "storyIds": [
+          "entry-a",
+          "entry-b",
+          "entry-morning",
+          "entry-time-null"
+        ]
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "同日时间倒序，同键保留服务端顺序，空时间排在末尾。"
+    },
+    {
+      "fixtureId": "diary-multiple-photos",
+      "business": "diary-read",
+      "input": {
+        "check": "diary-list",
+        "response": {
+          "entries": [
+            {
+              "id": "entry-photos",
+              "date": "2026-11-10",
+              "text": "合成日记",
+              "revision": 1,
+              "orderRevision": 3,
+              "apiVersion": 2,
+              "photos": [
+                {
+                  "attachmentId": "att-1",
+                  "assetId": "asset-1",
+                  "sortOrder": 0
+                },
+                {
+                  "attachmentId": "att-2",
+                  "assetId": "asset-2",
+                  "sortOrder": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "按响应顺序保留两个正式媒体引用。"
+    },
+    {
+      "fixtureId": "diary-optional-missing",
+      "business": "diary-read",
+      "input": {
+        "check": "diary-list",
+        "response": {
+          "entries": [
+            {
+              "id": "entry-missing",
+              "date": "2026-11-10",
+              "text": "合成日记",
+              "revision": 1,
+              "orderRevision": 0
+            }
+          ]
+        }
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "历史投影可缺 time、photos、favorite 及作者字段。"
+    },
+    {
+      "fixtureId": "diary-null-fields",
+      "business": "diary-read",
+      "input": {
+        "check": "diary-list",
+        "response": {
+          "entries": [
+            {
+              "id": "entry-null",
+              "date": "2026-11-10",
+              "text": "合成日记",
+              "revision": 1,
+              "orderRevision": 0,
+              "time": null,
+              "mood": null,
+              "moodOptionId": null,
+              "stickerId": null
+            }
+          ]
+        }
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "显式空时间和目录选择保留。"
+    },
+    {
+      "fixtureId": "diary-imported",
+      "business": "diary-read",
+      "input": {
+        "check": "diary-list",
+        "sourceEntries": [
+          {
+            "id": "entry-legacy",
+            "date": "unknown",
+            "text": "合成日记",
+            "revision": 1,
+            "orderRevision": 0,
+            "apiVersion": 1,
+            "assetId": "asset-old",
+            "legacyMetadata": {
+              "note": "synthetic",
+              "reply": "synthetic"
+            },
+            "reply": "synthetic"
+          }
+        ],
+        "response": {
+          "entries": [
+            {
+              "id": "entry-legacy",
+              "date": "unknown",
+              "text": "合成日记",
+              "revision": 1,
+              "orderRevision": 0,
+              "apiVersion": 1,
+              "assetId": "asset-old",
+              "legacyMetadata": {
+                "note": "synthetic"
+              }
+            }
+          ]
+        }
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "导入项的未知日期留在投影；剥离旧版内嵌回复，不重写历史。"
+    },
+    {
+      "fixtureId": "diary-limit-exact",
+      "business": "diary-read",
+      "input": {
+        "check": "diary-size",
+        "utf8Bytes": 1220000
+      },
+      "android": "accepted",
+      "backend": "accepted",
+      "expected": "accepted",
+      "status": "consistent",
+      "notes": "完整 JSON 正好达到 Android 字节上限。"
+    },
+    {
+      "fixtureId": "diary-limit-plus-one",
+      "business": "diary-read",
+      "input": {
+        "check": "diary-size",
+        "utf8Bytes": 1220001
+      },
+      "android": "RESPONSE_LIMIT",
+      "backend": "accepted",
+      "expected": {
+        "android": "RESPONSE_LIMIT",
+        "backend": "accepted"
+      },
+      "status": "known-divergence",
+      "notes": "服务端发送整份列表，Android 流在超过 1,220,000 字节时拒收。"
+    },
+    {
+      "fixtureId": "diary-etag-hit",
+      "business": "diary-read",
+      "input": {
+        "check": "diary-etag",
+        "response": {
+          "entries": []
+        },
+        "ifNoneMatch": "\"d801aa1fb7ddcc330a5e3173372ea6af4a3d08ec58074478e85aa5603e926658\"",
+        "httpStatus": 304
+      },
+      "android": "304",
+      "backend": "304",
+      "expected": "304",
+      "status": "consistent",
+      "notes": "相同表示匹配 ETag，响应无正文。"
+    },
+    {
+      "fixtureId": "diary-etag-change",
+      "business": "diary-read",
+      "input": {
+        "check": "diary-etag",
+        "response": {
+          "entries": [
+            {
+              "id": "entry-changed",
+              "date": "2026-11-10",
+              "text": "合成日记",
+              "revision": 1,
+              "orderRevision": 0
+            }
+          ]
+        },
+        "ifNoneMatch": "\"d801aa1fb7ddcc330a5e3173372ea6af4a3d08ec58074478e85aa5603e926658\"",
+        "httpStatus": 200
+      },
+      "android": "200",
+      "backend": "200",
+      "expected": "200",
+      "status": "consistent",
+      "notes": "旧表示的 ETag 无法匹配新列表。"
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "fixtures": [
+    {
+      "fixtureId": "http-unauthenticated",
+      "business": "http-errors",
+      "input": {
+        "check": "error",
+        "scenario": "unauthenticated",
+        "status": 401,
+        "code": "UNAUTHENTICATED"
+      },
+      "android": "401:UNAUTHENTICATED",
+      "backend": "401:UNAUTHENTICATED",
+      "expected": "401:UNAUTHENTICATED",
+      "status": "consistent",
+      "notes": "缺少有效会话。 Android 验证状态和正文解析，具体业务决策由调用方处理。"
+    },
+    {
+      "fixtureId": "http-forbidden",
+      "business": "http-errors",
+      "input": {
+        "check": "error",
+        "scenario": "forbidden",
+        "status": 403,
+        "code": "FORBIDDEN"
+      },
+      "android": "403:FORBIDDEN",
+      "backend": "403:FORBIDDEN",
+      "expected": "403:FORBIDDEN",
+      "status": "consistent",
+      "notes": "当前主体无资源权限。 Android 验证状态和正文解析，具体业务决策由调用方处理。"
+    },
+    {
+      "fixtureId": "http-not-found",
+      "business": "http-errors",
+      "input": {
+        "check": "error",
+        "scenario": "not-found",
+        "status": 404,
+        "code": "NOT_FOUND"
+      },
+      "android": "404:NOT_FOUND",
+      "backend": "404:NOT_FOUND",
+      "expected": "404:NOT_FOUND",
+      "status": "consistent",
+      "notes": "资源不存在或对该主体不可见。 Android 验证状态和正文解析，具体业务决策由调用方处理。"
+    },
+    {
+      "fixtureId": "http-revision",
+      "business": "http-errors",
+      "input": {
+        "check": "error",
+        "scenario": "revision",
+        "status": 409,
+        "code": "REVISION_CONFLICT"
+      },
+      "android": "409:REVISION_CONFLICT",
+      "backend": "409:REVISION_CONFLICT",
+      "expected": "409:REVISION_CONFLICT",
+      "status": "consistent",
+      "notes": "需重读并核对当前修订。 Android 验证状态和正文解析，具体业务决策由调用方处理。"
+    },
+    {
+      "fixtureId": "http-schema-upgrade",
+      "business": "http-errors",
+      "input": {
+        "check": "error",
+        "scenario": "schema-upgrade",
+        "status": 426,
+        "code": "SCHEMA_UPGRADE_REQUIRED"
+      },
+      "android": "426:SCHEMA_UPGRADE_REQUIRED",
+      "backend": "426:SCHEMA_UPGRADE_REQUIRED",
+      "expected": "426:SCHEMA_UPGRADE_REQUIRED",
+      "status": "consistent",
+      "notes": "服务端发布描述符未启用所需能力。 Android 验证状态和正文解析，具体业务决策由调用方处理。"
+    },
+    {
+      "fixtureId": "http-client-upgrade",
+      "business": "http-errors",
+      "input": {
+        "check": "error",
+        "scenario": "client-upgrade",
+        "status": 426,
+        "code": "CLIENT_UPGRADE_REQUIRED"
+      },
+      "android": "426:CLIENT_UPGRADE_REQUIRED",
+      "backend": "426:CLIENT_UPGRADE_REQUIRED",
+      "expected": "426:CLIENT_UPGRADE_REQUIRED",
+      "status": "consistent",
+      "notes": "旧日记 v1 写入需要升级客户端。 Android 验证状态和正文解析，具体业务决策由调用方处理。"
+    },
+    {
+      "fixtureId": "http-invalid-entry",
+      "business": "http-errors",
+      "input": {
+        "check": "error",
+        "scenario": "invalid-entry",
+        "status": 400,
+        "code": "INVALID_ENTRY"
+      },
+      "android": "400:INVALID_ENTRY",
+      "backend": "400:INVALID_ENTRY",
+      "expected": "400:INVALID_ENTRY",
+      "status": "consistent",
+      "notes": "输入不满足当前日记结构或规则。 Android 验证状态和正文解析，具体业务决策由调用方处理。"
+    },
+    {
+      "fixtureId": "http-too-large",
+      "business": "http-errors",
+      "input": {
+        "check": "error",
+        "scenario": "too-large",
+        "status": 413,
+        "code": "REQUEST_TOO_LARGE"
+      },
+      "android": "413:REQUEST_TOO_LARGE",
+      "backend": "413:REQUEST_TOO_LARGE",
+      "expected": "413:REQUEST_TOO_LARGE",
+      "status": "consistent",
+      "notes": "HTTP 请求超过该端点的字节预算。 Android 验证状态和正文解析，具体业务决策由调用方处理。"
+    },
+    {
+      "fixtureId": "http-rate-limit",
+      "business": "http-errors",
+      "input": {
+        "check": "error",
+        "scenario": "rate-limit",
+        "status": 429,
+        "code": "LOGIN_THROTTLED"
+      },
+      "android": "429:LOGIN_THROTTLED",
+      "backend": "429:LOGIN_THROTTLED",
+      "expected": "429:LOGIN_THROTTLED",
+      "status": "consistent",
+      "notes": "登录受节流。 Android 验证状态和正文解析，具体业务决策由调用方处理。"
+    },
+    {
+      "fixtureId": "http-maintenance",
+      "business": "http-errors",
+      "input": {
+        "check": "error",
+        "scenario": "maintenance",
+        "status": 503,
+        "code": "MAINTENANCE"
+      },
+      "android": "503:MAINTENANCE",
+      "backend": "503:MAINTENANCE",
+      "expected": "503:MAINTENANCE",
+      "status": "consistent",
+      "notes": "服务维护门禁未放行。 Android 验证状态和正文解析，具体业务决策由调用方处理。"
+    },
+    {
+      "fixtureId": "transport-unknown",
+      "business": "http-errors",
+      "input": {
+        "check": "error",
+        "scenario": "network",
+        "status": null,
+        "code": null
+      },
+      "android": "IOException",
+      "backend": null,
+      "expected": {
+        "android": "IOException",
+        "backend": null
+      },
+      "status": "unverified",
+      "notes": "传输中断可在 Android 观察，服务端有无提交取决于中断点，应查原请求。"
+    }
+  ]
+}

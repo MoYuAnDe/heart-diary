@@ -1,0 +1,6 @@
+import {RecoveryManager} from '../../src/restore/manager.mjs';
+const manager=new RecoveryManager(process.argv[2],{phase:async(point,details)=>{process.send?.({event:'phase',point,details});if(point===pauseAt)await new Promise(resolve=>{resume=resolve})}});let pauseAt=null,resume;
+const closeHandles=manager.closeHandles.bind(manager);manager.closeHandles=async()=>{await manager.phase('PROTECTION_TO_CLOSE',{beforeCloseHandles:true});return closeHandles()};
+process.on('message',async m=>{try{let value;if(m.command==='pause'){pauseAt=m.point}else if(m.command==='resume'){resume?.()}else if(m.command==='stop'){await manager.stop();process.send({id:m.id,ok:true});process.exit(0)}else if(['initialize','restore','finish','reviewRollback','rollback','preserveCorrupt'].includes(m.command))value=await manager[m.command](m.input);else throw Error('UNKNOWN_COMMAND');process.send({id:m.id,ok:true,value})}catch(e){process.send({id:m.id,ok:false,code:e.code??e.message,syscall:e.syscall,frames:e.stack?.split('\n').filter(line=>/^\s+at /.test(line))})}});
+try{process.send({event:'ready',...(await manager.start())})}catch(e){process.send({event:'ready',closed:true,code:e.message})}
+process.on('disconnect',async()=>{await manager.stop();process.exit(0)});

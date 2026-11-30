@@ -1,0 +1,42 @@
+# Dependencies and build outputs
+**/node_modules/
+**/build/
+**/.gradle/
+**/.kotlin/
+**/local.properties
+/.cache/
+/dist/
+/coverage/
+/.venv/
+*.log
+
+# Instance data and credentials
+.env
+.env.*
+!.env.example
+/.secrets/
+/data/
+/runtime/
+/publication/
+/vault/
+/updates/
+/backups/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.p12
+*.jks
+*.keystore
+*.key
+*.pem
+*.age
+initial-credentials.json
+instance.json
+
+# Local editor and OS metadata
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

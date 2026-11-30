@@ -1,0 +1,25 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- Defense in depth: the preview has no socket permission, no installer,
+         no cloud notification permission, and no background location service. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <!-- Keep ACCESS_NETWORK_STATE for the existing UI connectivity observer;
+         it permits reading connectivity, not opening a network connection. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" tools:node="remove" />
+    <application android:name=".preview.OfflinePreviewApplication" android:label="心动日记·UI对照5" tools:replace="android:label">
+        <activity android:name=".MainActivity" tools:node="remove" />
+        <receiver android:name=".update.UpdateInstallReceiver" tools:node="remove" />
+        <service android:name=".location.LocationSharingService" tools:node="remove" />
+        <activity android:name="androidx.activity.ComponentActivity" android:exported="false" tools:replace="android:exported" />
+        <activity android:name=".preview.OfflinePreviewActivity" android:exported="true" android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

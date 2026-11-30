@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "m1:backup",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocolVersion",
+    "status",
+    "businessScope",
+    "backupId",
+    "database",
+    "media",
+    "source",
+    "businessDigests",
+    "excluded",
+    "rebuildVariants"
+  ],
+  "properties": {
+    "protocolVersion": {
+      "const": 1
+    },
+    "status": {
+      "const": "complete"
+    },
+    "businessScope": {
+      "const": "m1.entry-only"
+    },
+    "backupId": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,80}$"
+    },
+    "database": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relativePath",
+        "sha256",
+        "bytes"
+      ],
+      "properties": {
+        "relativePath": {
+          "const": "business.sqlite"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "media": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "relativePath",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "relativePath": {
+            "type": "string",
+            "pattern": "^media/(originals/[A-Za-z0-9_-]{1,80}/[a-f0-9]{64}|variants/[A-Za-z0-9_-]{1,80}/(preview|thumb)\\.(png|webp))$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16777216
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rootId",
+        "schemaVersion",
+        "cutSeq"
+      ],
+      "properties": {
+        "rootId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,80}$"
+        },
+        "schemaVersion": {
+          "const": 1
+        },
+        "cutSeq": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "businessDigests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "diary",
+        "entity_versions",
+        "entity_history",
+        "history_media",
+        "tombstones",
+        "media_links",
+        "notifications"
+      ],
+      "properties": {
+        "diary": {
+          "$ref": "#/$defs/digest"
+        },
+        "entity_versions": {
+          "$ref": "#/$defs/digest"
+        },
+        "entity_history": {
+          "$ref": "#/$defs/digest"
+        },
+        "history_media": {
+          "$ref": "#/$defs/digest"
+        },
+        "tombstones": {
+          "$ref": "#/$defs/digest"
+        },
+        "media_links": {
+          "$ref": "#/$defs/digest"
+        },
+        "notifications": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "excluded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unattached",
+        "unfinished"
+      ],
+      "properties": {
+        "unattached": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unfinished": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "rebuildVariants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "variant"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "variant": {
+            "enum": [
+              "preview",
+              "thumb"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rows",
+        "sha256"
+      ],
+      "properties": {
+        "rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heartdiary:admin-deletion-audit-v1",
+  "title": "Admin deletion and restoration evidence",
+  "$ref": "#/$defs/deletionList",
+  "$defs": {
+    "query": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "role": {
+          "enum": [
+            "peng",
+            "ping",
+            "admin"
+          ]
+        },
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "state": {
+          "enum": [
+            "deleted",
+            "restored",
+            "purged",
+            "historical"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "cursor": {
+          "$ref": "#/$defs/cursor"
+        }
+      }
+    },
+    "deletionList": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "events",
+        "hasMore",
+        "historyGap"
+      ],
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/deletion"
+          },
+          "maxItems": 100
+        },
+        "hasMore": {
+          "type": "boolean"
+        },
+        "historyGap": {
+          "const": true
+        },
+        "nextCursor": {
+          "$ref": "#/$defs/cursor"
+        }
+      }
+    },
+    "deletion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventId",
+        "serverTimestamp",
+        "actor",
+        "owner",
+        "deviceId",
+        "requestId",
+        "eventType",
+        "targetType",
+        "targetId",
+        "operationId",
+        "revision",
+        "source",
+        "state",
+        "recoverable",
+        "restoredAt",
+        "restoredBy"
+      ],
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "serverTimestamp": { "$ref": "#/$defs/timestamp" },
+        "actor": {
+          "enum": [
+            "admin",
+            "peng",
+            "ping",
+            null
+          ]
+        },
+        "owner": {
+          "enum": [
+            "admin",
+            "peng",
+            "ping",
+            null
+          ]
+        },
+        "deviceId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "requestId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "targetType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "operationId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "source": {
+          "enum": [
+            "audit",
+            "tombstone",
+            "purge_marker",
+            "comment_marker",
+            "album_marker",
+            "album_comment_marker"
+          ]
+        },
+        "state": {
+          "enum": [
+            "deleted",
+            "restored",
+            "purged",
+            "historical"
+          ]
+        },
+        "recoverable": {
+          "type": "boolean"
+        },
+        "restoredAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 24,
+          "maxLength": 24,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+        },
+        "restoredBy": {
+          "enum": [
+            "admin",
+            "peng",
+            "ping",
+            null
+          ]
+        },
+        "summary": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 160
+        }
+      }
+    },
+    "cursor": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 1536,
+      "pattern": "^[A-Za-z0-9_-]+$"
+    },
+    "timestamp": {
+      "type": ["string", "null"],
+      "minLength": 24,
+      "maxLength": 24,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$"
+    },
+    "photoCommentDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["event", "reason", "reasonCode", "originalCreatedAt", "snapshot", "parentPhoto"],
+      "properties": {
+        "event": { "$ref": "#/$defs/deletion" },
+        "reason": { "type": ["string", "null"], "maxLength": 500 },
+        "reasonCode": { "type": ["string", "null"], "maxLength": 80 },
+        "originalCreatedAt": { "$ref": "#/$defs/timestamp" },
+        "snapshot": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["versionId", "revision", "content", "createdAt", "updatedAt"],
+          "properties": {
+            "versionId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$" },
+            "revision": { "type": "integer", "minimum": 1 },
+            "content": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "createdAt": { "$ref": "#/$defs/timestamp" },
+            "updatedAt": { "$ref": "#/$defs/timestamp" }
+          }
+        },
+        "parentPhoto": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["id", "previewUrl"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "maxLength": 200 },
+            "previewUrl": { "type": ["string", "null"], "pattern": "^/api/admin/v1/deletions/photo-comments/[^/?]+/photo-preview$" }
+          }
+        }
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        }
+      }
+    }
+  }
+}

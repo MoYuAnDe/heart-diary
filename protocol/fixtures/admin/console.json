@@ -1,0 +1,732 @@
+{
+  "task": "ADMIN-01-WEB-ADMIN-CONSOLE",
+  "description": "Shared synthetic request and response cases. Replace $ variables before transport. Samples are full wire examples; expected.body contains only stable assertions.",
+  "cases": [
+    {
+      "fixtureId": "admin-login",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/login",
+        "body": {
+          "password": "$adminPassword"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "schema": "authentication",
+        "definition": "session",
+        "body": {
+          "role": "admin",
+          "adminId": "admin"
+        },
+        "sample": {
+          "role": "admin",
+          "adminId": "admin",
+          "csrfToken": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "expiresAt": "2026-11-11T01:00:00.000Z"
+        }
+      }
+    },
+    {
+      "fixtureId": "member-login-denied",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/login",
+        "body": {
+          "role": "peng",
+          "password": "$memberPassword"
+        }
+      },
+      "expected": {
+        "status": 403,
+        "schema": "authentication",
+        "definition": "error",
+        "body": {
+          "code": "FORBIDDEN"
+        },
+        "sample": {
+          "code": "FORBIDDEN"
+        }
+      }
+    },
+    {
+      "fixtureId": "member-denied",
+      "auth": "member",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/v1/session"
+      },
+      "expected": {
+        "status": 403,
+        "schema": "authentication",
+        "definition": "error",
+        "body": {
+          "code": "FORBIDDEN"
+        },
+        "sample": {
+          "code": "FORBIDDEN"
+        }
+      }
+    },
+    {
+      "fixtureId": "app-admin-denied",
+      "auth": "mobile-admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/v1/session"
+      },
+      "expected": {
+        "status": 403,
+        "schema": "authentication",
+        "definition": "error",
+        "body": {
+          "code": "FORBIDDEN"
+        },
+        "sample": {
+          "code": "FORBIDDEN"
+        }
+      }
+    },
+    {
+      "fixtureId": "admin-session",
+      "auth": "admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/v1/session"
+      },
+      "expected": {
+        "status": 200,
+        "schema": "authentication",
+        "definition": "session",
+        "sample": {
+          "role": "admin",
+          "adminId": "admin",
+          "csrfToken": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "expiresAt": "2026-11-11T01:00:00.000Z"
+        }
+      }
+    },
+    {
+      "fixtureId": "admin-login-failure",
+      "auth": "none",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/login",
+        "body": {
+          "password": "synthetic-incorrect-password"
+        }
+      },
+      "expected": {
+        "status": 401,
+        "schema": "authentication",
+        "definition": "error",
+        "body": {
+          "code": "INVALID_ADMIN_LOGIN"
+        },
+        "sample": {
+          "code": "INVALID_ADMIN_LOGIN"
+        }
+      }
+    },
+    {
+      "fixtureId": "admin-logout",
+      "auth": "admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/logout"
+      },
+      "expected": {
+        "status": 200,
+        "schema": "authentication",
+        "definition": "revoked",
+        "body": {
+          "revoked": true
+        },
+        "sample": {
+          "revoked": true
+        }
+      }
+    },
+    {
+      "fixtureId": "dashboard",
+      "auth": "admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/v1/dashboard"
+      },
+      "expected": {
+        "status": 200,
+        "schema": "dashboard",
+        "definition": "dashboard",
+        "sample": {
+          "accounts": [
+            {"role":"peng","configured":true,"boundDevices":1},
+            {"role":"ping","configured":true,"boundDevices":0}
+          ],
+          "devices": {"bound":1,"pending":0,"revoked":0,"unbound":0},
+          "recentLogins": [],
+          "recentDeletions": [],
+          "recentAdminEvents": [],
+          "backend": {"status":"ready","schemaVersion":20},
+          "stableAndroid": null,
+          "backup": null
+        }
+      }
+    },
+    {
+      "fixtureId": "pending-proof-pairing",
+      "auth": "device-proof",
+      "request": {
+        "method": "POST",
+        "path": "/api/v2/device-auth/complete",
+        "headers": {
+          "x-device-pairing": "refresh"
+        },
+        "body": {
+          "challengeId": "$challengeId",
+          "signature": "$signature"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "schema": "devices",
+        "definition": "pairingComplete",
+        "body": {
+          "state": "pending"
+        },
+        "sample": {
+          "installationId": "fixture-installation",
+          "registrationNumber": "HD-AB1234-FF0055",
+          "deviceName": "合成手机",
+          "state": "pending",
+          "role": null,
+          "bindingGeneration": 0,
+          "lockResetGeneration": 0,
+          "deviceId": null,
+          "registeredAt": "2026-11-11T01:00:00.000Z",
+          "boundAt": null,
+          "lastActiveAt": "2026-11-11T01:00:00.000Z",
+          "publicKeySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "pairingCode": "01234567",
+          "pairingExpiresAt": "2026-11-11T01:00:00.000Z"
+        }
+      }
+    },
+    {
+      "fixtureId": "pending-devices",
+      "auth": "admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/v1/devices?state=pending&limit=1"
+      },
+      "expected": {
+        "status": 200,
+        "schema": "devices",
+        "definition": "deviceList",
+        "sample": {
+          "devices": [
+            {
+              "installationId": "fixture-installation",
+              "registrationNumber": "HD-AB1234-FF0055",
+              "deviceName": "合成手机",
+              "state": "pending",
+              "role": null,
+              "bindingGeneration": 0,
+              "lockResetGeneration": 0,
+              "deviceId": null,
+              "registeredAt": "2026-11-11T01:00:00.000Z",
+              "boundAt": null,
+              "lastActiveAt": "2026-11-11T01:00:00.000Z",
+              "publicKeySha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "deviceModel": "合成机型",
+              "androidVersion": "15",
+              "appVersion": "1052",
+              "pairingExpiresAt": "2026-11-11T01:00:00.000Z",
+              "pairingValid": true
+            }
+          ],
+          "hasMore": false
+        }
+      }
+    },
+    {
+      "fixtureId": "bind-device",
+      "auth": "admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/devices/$pendingInstallationId/bind",
+        "body": {
+          "targetRole": "peng",
+          "expectedBindingGeneration": 0,
+          "pairingCode": "$pairingCode"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "schema": "devices",
+        "definition": "deviceDetail"
+      }
+    },
+    {
+      "fixtureId": "bind-other-role",
+      "auth": "admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/devices/$otherPendingInstallationId/bind",
+        "body": {
+          "targetRole": "ping",
+          "expectedBindingGeneration": 0,
+          "pairingCode": "$otherPairingCode"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "schema": "devices",
+        "definition": "deviceDetail"
+      }
+    },
+    {
+      "fixtureId": "rebind-device",
+      "auth": "admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/devices/$pendingInstallationId/rebind",
+        "body": {
+          "targetRole": "ping",
+          "expectedBindingGeneration": 1,
+          "confirmed": true
+        }
+      },
+      "expected": {
+        "status": 200,
+        "schema": "devices",
+        "definition": "deviceDetail"
+      }
+    },
+    {
+      "fixtureId": "revoke-device",
+      "auth": "admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/devices/$pendingInstallationId/revoke",
+        "body": {
+          "expectedBindingGeneration": 2,
+          "confirmed": true
+        }
+      },
+      "expected": {
+        "status": 200,
+        "schema": "devices",
+        "definition": "deviceDetail"
+      }
+    },
+    {
+      "fixtureId": "security-successful-login",
+      "auth": "admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/v1/security-events?eventType=ADMIN_LOGIN&result=success"
+      },
+      "expected": {
+        "status": 200,
+        "schema": "login-audit",
+        "definition": "eventList"
+      }
+    },
+    {
+      "fixtureId": "security-failed-login",
+      "auth": "admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/v1/security-events?eventType=ADMIN_LOGIN&result=failure"
+      },
+      "expected": {
+        "status": 200,
+        "schema": "login-audit",
+        "definition": "eventList",
+        "sample": {
+          "events": [
+            {
+              "eventId": "synthetic-event",
+              "serverTimestamp": "2026-11-11T01:00:00.000Z",
+              "actor": null,
+              "owner": null,
+              "deviceId": null,
+              "installationId": null,
+              "eventType": "ADMIN_LOGIN",
+              "result": "failure",
+              "reasonCode": "INVALID_ADMIN_LOGIN",
+              "requestId": "synthetic-request",
+              "sourceIp": null,
+              "userAgent": null,
+              "targetType": null,
+              "targetId": null,
+              "versionId": null,
+              "operationId": null,
+              "reason": null,
+              "before": null,
+              "after": null
+            }
+          ],
+          "hasMore": false
+        }
+      }
+    },
+    {
+      "fixtureId": "deletion-list",
+      "auth": "admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/v1/deletions?type=entry&state=deleted"
+      },
+      "expected": {
+        "status": 200,
+        "schema": "deletion-audit",
+        "definition": "deletionList",
+        "body": {
+          "historyGap": true
+        },
+        "sample": {
+          "events": [
+            {
+              "eventId": "entry-delete:fixture-entry:2",
+              "serverTimestamp": "2026-11-11T01:00:00.000Z",
+              "actor": "peng",
+              "owner": "peng",
+              "deviceId": null,
+              "requestId": null,
+              "eventType": "entry_deleted",
+              "targetType": "entry",
+              "targetId": "fixture-entry",
+              "operationId": null,
+              "revision": 2,
+              "source": "tombstone",
+              "state": "deleted",
+              "recoverable": true,
+              "restoredAt": null,
+              "restoredBy": null
+            }
+          ],
+          "hasMore": false,
+          "historyGap": true
+        }
+      }
+    },
+    {
+      "fixtureId": "history-list",
+      "auth": "admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/v1/history?type=entry&role=peng&limit=1"
+      },
+      "expected": {
+        "status": 200,
+        "schema": "history",
+        "definition": "historyList",
+        "sample": {
+          "items": [
+            {
+              "type": "entry",
+              "id": "fixture-entry",
+              "owner": "peng",
+              "author": "peng",
+              "recordDate": "2026-11-11",
+              "updatedAt": 1794358800000,
+              "revision": 2,
+              "state": "active"
+            }
+          ],
+          "nextCursor": null
+        }
+      }
+    },
+    {
+      "fixtureId": "history-detail",
+      "auth": "admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/v1/history/entry/$entryId"
+      },
+      "expected": {
+        "status": 200,
+        "schema": "history",
+        "definition": "detail",
+        "sample": {
+          "record": {
+            "type": "entry",
+            "id": "fixture-entry",
+            "owner": "peng",
+            "author": "peng",
+            "recordDate": "2026-11-11",
+            "updatedAt": 1794358800000,
+            "revision": 2,
+            "state": "active"
+          },
+          "current": {
+            "versionId": "current",
+            "revision": 2,
+            "content": {
+              "date": "2026-11-11",
+              "text": "合成日记现版"
+            },
+            "attachments": []
+          },
+          "versions": [
+            {
+              "versionId": "fixture-version",
+              "revision": 1,
+              "nextRevision": 2,
+              "actor": "peng",
+              "changedAt": 1794358800000,
+              "operationId": "fixture-operation",
+              "deleted": false,
+              "restorable": true
+            }
+          ],
+          "nextVersionCursor": null,
+          "historyAvailable": true,
+          "historyMessage": null,
+          "restoreModes": [
+            "version"
+          ]
+        }
+      }
+    },
+    {
+      "fixtureId": "history-version",
+      "auth": "admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/v1/history/entry/$entryId/versions/$versionId"
+      },
+      "expected": {
+        "status": 200,
+        "schema": "history",
+        "definition": "versionDetail",
+        "sample": {
+          "record": {
+            "type": "entry",
+            "id": "fixture-entry",
+            "owner": "peng",
+            "author": "peng",
+            "recordDate": "2026-11-11",
+            "updatedAt": 1794358800000,
+            "revision": 2,
+            "state": "active"
+          },
+          "version": {
+            "versionId": "fixture-version",
+            "revision": 1,
+            "nextRevision": 2,
+            "actor": "peng",
+            "changedAt": 1794358800000,
+            "operationId": "fixture-operation",
+            "deleted": false,
+            "restorable": true,
+            "content": {
+              "date": "2026-11-11",
+              "text": "合成日记旧版"
+            },
+            "attachments": []
+          }
+        }
+      }
+    },
+    {
+      "fixtureId": "history-compare",
+      "auth": "admin",
+      "request": {
+        "method": "GET",
+        "path": "/api/admin/v1/history/entry/$entryId/compare?from=$versionId&to=current"
+      },
+      "expected": {
+        "status": 200,
+        "schema": "history",
+        "definition": "comparison",
+        "sample": {
+          "record": {
+            "type": "entry",
+            "id": "fixture-entry",
+            "owner": "peng",
+            "author": "peng",
+            "recordDate": "2026-11-11",
+            "updatedAt": 1794358800000,
+            "revision": 2,
+            "state": "active"
+          },
+          "from": {
+            "versionId": "fixture-version",
+            "revision": 1,
+            "nextRevision": 2,
+            "actor": "peng",
+            "changedAt": 1794358800000,
+            "operationId": "fixture-operation",
+            "deleted": false,
+            "restorable": true,
+            "content": {
+              "date": "2026-11-11",
+              "text": "合成日记旧版"
+            },
+            "attachments": []
+          },
+          "to": {
+            "versionId": "current",
+            "revision": 2,
+            "content": {
+              "date": "2026-11-11",
+              "text": "合成日记现版"
+            },
+            "attachments": []
+          },
+          "differences": [
+            {
+              "field": "text",
+              "before": "合成日记旧版",
+              "after": "合成日记现版"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixtureId": "restore-preview",
+      "auth": "admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/restores/preview",
+        "body": {
+          "entryId": "$entryId",
+          "mode": "version",
+          "versionId": "$versionId"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "schema": "restore",
+        "definition": "preview",
+        "body": {
+          "mode": "version"
+        },
+        "sample": {
+          "operationId": "fixture-restore",
+          "proof": "synthetic-payload.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "expiresAt": 1794359100000,
+          "entryId": "fixture-entry",
+          "owner": "peng",
+          "mode": "version",
+          "versionId": "fixture-version",
+          "before": {
+            "versionId": "current",
+            "revision": 2,
+            "content": {"date":"2026-11-11","text":"合成日记现版"},
+            "attachments": []
+          },
+          "after": {
+            "versionId": "fixture-version",
+            "revision": 1,
+            "content": {"date":"2026-11-11","text":"合成日记旧版"},
+            "attachments": []
+          }
+        }
+      }
+    },
+    {
+      "fixtureId": "restore-confirmation-required",
+      "auth": "admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/restores/commit",
+        "body": {
+          "operationId": "$operationId",
+          "proof": "$proof",
+          "confirm": false,
+          "reason": "合成夹具的恢复原因"
+        }
+      },
+      "expected": {
+        "status": 400,
+        "schema": "restore",
+        "definition": "error",
+        "body": {
+          "code": "INVALID_RESTORE"
+        },
+        "sample": {
+          "code": "INVALID_RESTORE"
+        }
+      }
+    },
+    {
+      "fixtureId": "restore-commit",
+      "auth": "admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/restores/commit",
+        "body": {
+          "operationId": "$operationId",
+          "proof": "$proof",
+          "confirm": true,
+          "reason": "合成夹具的恢复原因"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "schema": "restore",
+        "definition": "commit",
+        "body": {
+          "replayed": false
+        },
+        "sample": {
+          "entryId": "fixture-entry",
+          "owner": "peng",
+          "revision": 3,
+          "restoredFrom": "fixture-version",
+          "replayed": false
+        }
+      }
+    },
+    {
+      "fixtureId": "restore-replay",
+      "auth": "admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/restores/commit",
+        "body": {
+          "operationId": "$operationId",
+          "proof": "$proof",
+          "confirm": true,
+          "reason": "合成夹具的恢复原因"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "schema": "restore",
+        "definition": "commit",
+        "body": {
+          "replayed": true
+        }
+      }
+    },
+    {
+      "fixtureId": "restore-trash-preview",
+      "auth": "admin",
+      "request": {
+        "method": "POST",
+        "path": "/api/admin/v1/restores/preview",
+        "body": {
+          "entryId": "$deletedEntryId",
+          "mode": "trash"
+        }
+      },
+      "expected": {
+        "status": 200,
+        "schema": "restore",
+        "definition": "preview",
+        "body": {
+          "mode": "trash"
+        }
+      }
+    }
+  ]
+}

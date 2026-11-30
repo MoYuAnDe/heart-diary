@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {backupArchiveName, archiveBundle, openBackupArchive} from '../src/backup/archive.mjs';
+
+test('encrypts for an external recovery key and validates the bounded archive on a clean root', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(),'hd-web-archive-'));
+  t.after(() => fs.rmSync(root,{recursive:true,force:true}));
+  const key = path.join(root,'recovery.key');
+  const recipient = spawnSync('age-keygen',['-o',key],{encoding:'utf8'}).stderr.trim().split(' ').at(-1);
+  const files = path.join(root,'source');
+  fs.mkdirSync(files);
+  for (const name of ['manifest.json','business.sqlite','COMPLETE']) fs.writeFileSync(path.join(files,name),'synthetic private content');
+  const file = path.join(root,backupArchiveName('abcdefgh-1234',Date.parse('2026-11-12T17:02:03Z')));
+  assert.match(path.basename(file), /^心动日记_完整备份_2026-11-13_010203_abcdefgh\.zip\.age$/);
+  await archiveBundle(files,file,recipient);
+  assert.equal(fs.readFileSync(file).includes(Buffer.from('synthetic private content')),false);
+  const restored = path.join(root,'independent');
+  await openBackupArchive(file,restored,key);
+  assert.equal(fs.readFileSync(path.join(restored,'business.sqlite'),'utf8'),'synthetic private content');
+  const wrong = path.join(root,'wrong.key');
+  spawnSync('age-keygen',['-o',wrong]);
+  await assert.rejects(openBackupArchive(file,path.join(root,'bad'),wrong),/BACKUP_DECRYPT_FAILED/);
+  const forged = path.join(root,'forged.zip');
+  assert.equal(spawnSync('python3',['-c','import zipfile,sys; z=zipfile.ZipFile(sys.argv[1],"w"); z.writestr("../escape", "x"); z.close()',forged]).status,0);
+  const bad = path.join(root,'forged.age');
+  assert.equal(spawnSync('age',['-r',recipient,'-o',bad,forged]).status,0);
+  await assert.rejects(openBackupArchive(bad,path.join(root,'forged'),key),/ARCHIVE_INVALID/);
+  assert.equal(fs.existsSync(path.join(root,'escape')),false);
+});

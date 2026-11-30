@@ -1,0 +1,18 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema","$id":"m1:api-v1","$ref":"#/$defs/envelope",
+ "$defs":{
+  "id":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"},
+  "hash":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+  "envelope":{"type":"object","additionalProperties":false,"required":["operationId","deviceId","datasetEpoch","expectedRevision","payload"],"properties":{
+   "operationId":{"$ref":"#/$defs/id"},"deviceId":{"$ref":"#/$defs/id"},"datasetEpoch":{"$ref":"#/$defs/id"},"expectedRevision":{"type":["integer","null"],"minimum":0},
+   "payload":{"type":"object","additionalProperties":false,"required":["entryId","date","text"],"properties":{"entryId":{"$ref":"#/$defs/id"},"date":{"type":"string","format":"date"},"text":{"type":"string","maxLength":100000},"assetId":{"$ref":"#/$defs/id"}}}
+  }},
+  "media":{"type":"object","additionalProperties":false,"required":["plaintextContentSha256","plaintextBytes","mime","storageSha256","storageBytes","storageFormat","accountKey","scopeNonce"],"properties":{
+   "plaintextContentSha256":{"$ref":"#/$defs/hash"},"plaintextBytes":{"type":"integer","minimum":1,"maximum":16777216},"mime":{"enum":["image/jpeg","image/png"]},"storageSha256":{"$ref":"#/$defs/hash"},"storageBytes":{"type":"integer","minimum":1,"maximum":16777244},"storageFormat":{"enum":["plain","aes-256-gcm-v1"]},"accountKey":{"enum":["peng","ping","admin"]},"scopeNonce":{"$ref":"#/$defs/id"}
+  }},
+  "authContext":{"type":"object","additionalProperties":false,"required":["role","deviceId","sessionId","sessionGeneration","datasetEpoch","authGeneration"],"properties":{"role":{"enum":["peng","ping","admin"]},"deviceId":{"$ref":"#/$defs/id"},"sessionId":{"$ref":"#/$defs/id"},"sessionGeneration":{"type":"integer","minimum":1},"datasetEpoch":{"$ref":"#/$defs/id"},"authGeneration":{"$ref":"#/$defs/id"}}},
+  "requestStamp":{"type":"object","additionalProperties":false,"required":["accountKey","deviceId","sessionGeneration","scopeNonce","datasetEpoch","requestId"],"properties":{
+   "accountKey":{"enum":["peng","ping","admin"]},"deviceId":{"$ref":"#/$defs/id"},"sessionGeneration":{"type":"integer","minimum":1},"scopeNonce":{"$ref":"#/$defs/id"},"datasetEpoch":{"$ref":"#/$defs/id"},"requestId":{"$ref":"#/$defs/id"},"entityId":{"$ref":"#/$defs/id"},"draftRevision":{"type":"integer","minimum":0},"submitRevision":{"type":"integer","minimum":0}
+  }}
+ }
+}

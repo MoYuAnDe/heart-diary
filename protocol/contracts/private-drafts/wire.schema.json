@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heart-diary:private-drafts:wire:1050",
+  "title": "ACTIVE — 1050 私有草稿线上结构",
+  "description": "使用 $defs 中与端点对应的结构。授权、状态与字段的组合规则、游标推进、请求字节上限及哈希校验由应用层验证，见 README.md。",
+  "$ref": "#/$defs/mutation",
+  "$defs": {
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,80}$"},
+    "kind": {"enum": ["diary", "notes", "questions", "comments", "album-comments", "wishes", "suggestions", "couple", "events", "moods", "album"]},
+    "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "parentMutationId": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9_-]{1,80}$"},
+    "targetId": {"type": ["string", "null"], "pattern": "^[A-Za-z0-9_:.@-]{1,160}$"},
+    "editedAt": {"type": ["integer", "null"], "minimum": 0, "maximum": 9007199254740991},
+    "state": {"enum": ["active", "complete", "deleted"]},
+    "content": {"type": ["object", "null"]},
+    "attachments": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/sha256"}},
+    "cursor": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+    "mutation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mutationId", "parentMutationId", "editedAt", "targetId", "state", "content", "attachments"],
+      "properties": {
+        "mutationId": {"$ref": "#/$defs/id"},
+        "parentMutationId": {"$ref": "#/$defs/parentMutationId"},
+        "editedAt": {"$ref": "#/$defs/editedAt"},
+        "targetId": {"$ref": "#/$defs/targetId"},
+        "state": {"$ref": "#/$defs/state"},
+        "content": {"$ref": "#/$defs/content"},
+        "attachments": {"$ref": "#/$defs/attachments"},
+        "operationId": {"$ref": "#/$defs/id"}
+      }
+    },
+    "row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "draftId", "sourceId", "seq", "mutationId", "parentMutationId", "editedAt", "targetId", "state", "content", "attachments"],
+      "properties": {
+        "kind": {"$ref": "#/$defs/kind"},
+        "draftId": {"$ref": "#/$defs/id"},
+        "sourceId": {"$ref": "#/$defs/id"},
+        "seq": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
+        "mutationId": {"$ref": "#/$defs/id"},
+        "parentMutationId": {"$ref": "#/$defs/parentMutationId"},
+        "editedAt": {"$ref": "#/$defs/editedAt"},
+        "targetId": {"$ref": "#/$defs/targetId"},
+        "state": {"$ref": "#/$defs/state"},
+        "content": {"$ref": "#/$defs/content"},
+        "attachments": {"$ref": "#/$defs/attachments"},
+        "operationId": {"$ref": "#/$defs/id"}
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rows", "cursor", "more", "serverTime"],
+      "properties": {
+        "rows": {"type": "array", "maxItems": 32, "items": {"$ref": "#/$defs/row"}},
+        "cursor": {"$ref": "#/$defs/cursor"},
+        "more": {"type": "boolean"},
+        "serverTime": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+      }
+    },
+    "headPage": {"$ref": "#/$defs/page"},
+    "historyPage": {"$ref": "#/$defs/page"},
+    "mutationReply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["current", "serverTime"],
+      "properties": {
+        "current": {"$ref": "#/$defs/row"},
+        "serverTime": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+      }
+    },
+    "attachmentAck": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sha256", "bytes"],
+      "properties": {
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "bytes": {"type": "integer", "minimum": 1, "maximum": 33554432}
+      }
+    },
+    "submissionHeaders": {
+      "type": "object",
+      "description": "取请求的两项关联头，字段名统一成小写。普通正式请求允许两项皆缺省。",
+      "additionalProperties": false,
+      "required": ["x-private-draft-id", "x-private-draft-mutation"],
+      "properties": {
+        "x-private-draft-id": {"$ref": "#/$defs/id"},
+        "x-private-draft-mutation": {"$ref": "#/$defs/id"}
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+// Producer assertions do not claim the separate consumer ran; the fixed runner gates overall success.
+let run;try{run=(await import('./support/entry-bundle-fixture.mjs')).runEntryBundleRoundtrip}catch(e){if(e.code!=='ERR_MODULE_NOT_FOUND')throw e}
+test('current/history/trash nine originals and complete fields produce an independent self-contained backup for the required separate restore',async()=>{assert.equal(typeof run,'function');const r=await run();assert.equal(r.businessScope,'m2.incremental');assert.equal(r.backupOnlyRestoreRequired,true);assert.equal(r.backupOnly,false);assert.equal(r.hashes.length,27);for(const category of ['current','history','trash'])assert.equal(r.hashes.filter(h=>h.category===category).length,9);for(const x of r.hashes){assert.equal(x.H0,x.Hserver);assert.equal(x.H0,x.Hbackup);assert.ok(x.bytes>0)}assert.equal(r.unrelatedBUnchanged,true)});

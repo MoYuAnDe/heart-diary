@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "heartdiary:admin-restore-v1",
+  "title": "Admin diary restoration",
+  "$ref": "#/$defs/preview",
+  "$defs": {
+    "previewRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entryId",
+        "mode"
+      ],
+      "properties": {
+        "entryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "mode": {
+          "enum": [
+            "trash",
+            "version"
+          ]
+        },
+        "versionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "proof",
+        "expiresAt",
+        "entryId",
+        "owner",
+        "mode",
+        "versionId",
+        "before",
+        "after"
+      ],
+      "properties": {
+        "operationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "proof": {
+          "$ref": "#/$defs/proof"
+        },
+        "expiresAt": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "entryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "owner": {
+          "enum": [
+            "peng",
+            "ping"
+          ]
+        },
+        "mode": {
+          "enum": [
+            "trash",
+            "version"
+          ]
+        },
+        "versionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "before": {
+          "$ref": "#/$defs/version"
+        },
+        "after": {
+          "$ref": "#/$defs/version"
+        }
+      }
+    },
+    "commitRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operationId",
+        "proof",
+        "confirm",
+        "reason"
+      ],
+      "properties": {
+        "operationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "proof": {
+          "$ref": "#/$defs/proof"
+        },
+        "confirm": {
+          "const": true
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "commit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entryId",
+        "owner",
+        "revision",
+        "restoredFrom",
+        "replayed"
+      ],
+      "properties": {
+        "entryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "owner": {
+          "enum": [
+            "peng",
+            "ping"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "restoredFrom": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        },
+        "replayed": {
+          "type": "boolean"
+        }
+      }
+    },
+    "proof": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,2048}\\.[A-Za-z0-9_-]{43}$"
+    },
+    "version": {
+      "type": "object",
+      "required": ["versionId", "revision", "content", "attachments"],
+      "properties": {
+        "versionId": {"type":"string","pattern":"^[A-Za-z0-9_-]{1,80}$"},
+        "revision": {"type":"integer","minimum":0},
+        "content": {"type":"object"},
+        "attachments": {"type":"array","items":{"type":"object"}}
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9_.-]+$"
+        }
+      }
+    }
+  }
+}
