@@ -17,7 +17,7 @@
 
 ## 实际验证
 
-所有结果来自这次公共化候选的本地执行，没有把原私人环境的旧验收记录移作本版本证据。
+以下结果来自这次公共化源码的本地执行与新公共仓库的 GitHub Actions，没有把原私人环境的旧验收记录移作本版本证据。
 
 | 范围 | 实际结果 |
 | --- | --- |
@@ -27,20 +27,29 @@
 | 管理后台成员名称 | 3 / 3 通过 |
 | 离线 APK 检查命令的参数与边界 | 3 / 3 通过 |
 | Android 实际共用的 Java 构建/姓名策略 | 48 项断言通过 |
+| Android Debug APK 与 JVM / Robolectric 单元测试 | GitHub Actions 完成 `assembleDebug`；47 份 JUnit 报告共 238 项测试，0 失败、0 错误、0 跳过 |
 | 静态检查 | 后端及管理模块语法、Android XML / JSON / Python 解析、Compose / workflow YAML 解析、文档链接及已识别私人标识扫描完成 |
+
+远端 [检查记录](https://github.com/MoYuAnDe/heart-diary/actions/runs/46386981458) 对应代码提交 `0623c4c3`，`backend`、`container`、`android` 三项任务全部成功。后端在干净构建机重新安装锁定依赖并编译原生 SQLite，复验了表中的后端、初始化、备份、管理后台名称与 APK 检查命令测试。Android 实际完成 Kotlin 编译、资源处理、Debug APK 打包和全部 238 项单元测试；Gradle 与 Robolectric 下载缓存已成功保存。容器任务实际完成以下步骤：
+
+- 校验基础 Compose 和 HTTPS overlay 配置，构建包含原生 SQLite、Pillow、age、aapt2 与 apksigner 的镜像。
+- 对空目录连续初始化两次，第二次保留已生成的 Schema 28 实例。
+- 以服务身份启动容器，等待健康状态；`/healthz` 返回 `{"status":"ready"}`，随后正常停止并清理临时容器。
 
 后端 6 项跳过中，4 项需要真实签名 APK 与 Android Build Tools，1 项是没有适用 HTTP 响应的 transport-unknown 协议案例，1 项需要外部 Android UI / 服务端结果对照。这些项目未被计入通过数。
 
 测试环境使用 Node.js 24.22.3、原生 better-sqlite3 对应 SQLite 3.53.4、Pillow 13.0.0、age 1.1.1。部分旧协议测试使用 Node 内置 SQLite；它们与生产原生驱动的验证范围分开记录。
 
+此前排查并修复了 CI 变量作用域、SDK 工具路径、被忽略规则遗漏的构建源码及测试导入问题。对于实际出现过的 Maven Central HTTP 429，工作流已加入缓存复用和一次有间隔的有限重试，见 [开发说明](DEVELOPMENT.md)。上述成功运行首次执行即通过，没有触发重试。
+
 ## 尚未验证的环境
 
-- **Android 完整构建未通过本次验证。** 普通调用 Gradle Wrapper 在官方下载阶段遇到网络不可达，真实 Gradle 尚未启动，因此没有 Kotlin DSL、Kotlin 全量编译、AAPT、Manifest 合并或 APK 产出。新增的 Compose/Robolectric 与部分 Kotlin host 测试尚未运行。
-- **Docker 镜像和 Compose 实际启动未运行。** 当前执行环境没有 Docker / Compose；YAML 解析和主机初始化测试不能替代容器挂载、UID、healthcheck、DNS、Caddy / ACME 验证。
-- 未完成管理后台浏览器交互、真实手机配对、后台运行、APK 上传/覆盖安装及通知体验验收。
-- 仓库已提供 CI 工作流；工作流文件存在本身不是远端构建成功的证据。
+- 完成的是无生产签名凭据的 Debug 构建与主机单元测试；正式签名 APK 的上传、设备票据下载、覆盖安装和更新完整链仍需验证。
+- Docker 基础镜像与 Compose 启动已在 GitHub Actions 验证，但未在真实域名下验证公网 DNS、Caddy / ACME 证书签发、反向代理及长期运行，也未验证 ARM 主机。
+- 未完成管理后台浏览器交互、真实手机配对、后台运行及通知体验验收。
+- 加密业务备份与独立目录恢复测试已通过；完整 Docker 冷备份解密、按 UID/GID 解包到新目录并切换启动的流程尚未做端到端演练。
 
-本版应以可审阅的公共源码初版使用，不作为已有真机与容器联合验收的稳定发行版。首次正式使用前，按自己的环境完成构建、设备绑定、加密备份和恢复演练。
+本版定位为可审阅、可自行部署的公共源码初版。首次正式使用前，按自己的环境完成正式签名构建、设备绑定、加密备份和恢复演练。
 
 ## 当前产品边界
 

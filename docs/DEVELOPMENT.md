@@ -50,6 +50,10 @@ cd android
 
 `.github/workflows/ci.yaml` 为后端/初始化/备份、Docker 空实例启动、Android 构建与单元测试提供独立任务。工作流只读取仓库，不发布容器、APK 或生产服务。Actions 依赖固定到已核对的上游 commit。
 
+Android 使用 Gradle 官方 action 的 `basic` 缓存，失败任务也可保存已经下载的依赖。Robolectric 的测试运行时默认存放在 Gradle User Home 的 `caches/heart-diary-robolectric`，一并复用；需要自定目录时可通过 `-Dmaven.repo.local=/your/cache` 覆盖。
+
+当日志明确显示 Maven Central 返回 HTTP 429 时，CI 会保留当前构建目录与依赖，等待 60 秒后仅重试一次。普通编译错误和测试断言失败保持原退出状态。若限流持续，先保留缓存并等待上游恢复，再手动重跑失败任务；连续从空目录重建会增加下载量。背景见 [Maven Central 官方说明](https://central.sonatype.org/faq/429-error/)。
+
 默认任务不包括真实域名自动签发证书、外网代理、真实手机安装和通知/后台行为；这些仍需使用自己的隔离环境验证。
 
 ## 贡献边界

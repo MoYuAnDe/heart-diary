@@ -6,7 +6,7 @@
 
 ## 当前版本
 
-这是公共源码初版，包含 Android 客户端、Node.js / SQLite 服务、管理后台和自部署入口。Android 目前需要按自己的服务器地址构建；尚未提供安装后填写服务器地址的通用 APK，也没有承诺已验证的预构建容器镜像。
+这是公共源码初版，包含 Android 客户端、Node.js / SQLite 服务、管理后台和自部署入口。Android 目前需要按自己的服务器地址构建，尚未提供安装后填写服务器地址的通用 APK。Docker 镜像由源码在部署时构建，当前未发布预构建镜像。
 
 | 能力 | 入口 |
 | --- | --- |
@@ -22,9 +22,11 @@
 
 准备一台 Linux 主机、Docker Engine 与 Compose 插件，以及一个你控制的 HTTPS 域名。首次构建需要下载系统和运行时依赖。
 
-在源码目录执行：
+取得源码并准备配置：
 
 ```sh
+git clone https://github.com/MoYuAnDe/heart-diary.git
+cd heart-diary
 cp ops/self-hosting/env.example .env
 ```
 
@@ -66,7 +68,7 @@ docker compose -f compose.yaml -f compose.https.yaml up -d
 | `admin-web/` | 同源管理后台，无单独前端构建服务 |
 | `protocol/` | 数据结构、接口参考与合成夹具 |
 | `ops/self-hosting/` | 公共初始化、运行与运维入口 |
-| `tools/` | APK 发布、地图生成等必要工具 |
+| `tools/` | APK 离线检查、地图生成等必要工具 |
 | `docs/` | 面向部署者和贡献者的当前文档 |
 
 源码中的 `peng`、`ping` 是历史沿用的内部成员 ID，用于权限和数据归属。页面通过个人资料显示姓名；部署时不需要替换代码中的 ID。
