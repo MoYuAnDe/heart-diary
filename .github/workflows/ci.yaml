@@ -91,7 +91,7 @@ jobs:
           echo "$sdk_root/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
       - name: Build and run Android unit tests
         working-directory: android
-        run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
+        run: ./gradlew --no-daemon --info --stacktrace :app:assembleDebug :app:testDebugUnitTest
       - name: Summarize Android test results
         if: always()
         working-directory: android
