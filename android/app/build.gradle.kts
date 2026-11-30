@@ -168,6 +168,8 @@ android {
         unitTests.all {
             it.testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
             it.systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
+            it.systemProperty("maven.repo.local", providers.systemProperty("maven.repo.local")
+                .orElse(gradle.gradleUserHomeDir.resolve("caches/heart-diary-robolectric").absolutePath).get())
             it.jvmArgs(
                 "--add-opens=java.base/java.lang=ALL-UNNAMED",
                 "--add-opens=java.base/java.util=ALL-UNNAMED",
