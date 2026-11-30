@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 30
     env:
       HEART_DIARY_ORIGIN: https://diary.example.com
-      HEART_DIARY_DATA_ROOT: ${{ runner.temp }}/heart-diary-data
+      HEART_DIARY_DATA_ROOT: ./data
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
