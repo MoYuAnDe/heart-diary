@@ -79,6 +79,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
       - name: Install Android build packages
         run: |
           sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
@@ -91,3 +92,26 @@ jobs:
       - name: Build and run Android unit tests
         working-directory: android
         run: ./gradlew --no-daemon :app:assembleDebug :app:testDebugUnitTest
+      - name: Summarize Android test results
+        if: always()
+        working-directory: android
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          reports = sorted(Path('app/build/test-results/testDebugUnitTest').glob('TEST-*.xml'))
+          totals = {key: 0 for key in ('tests', 'failures', 'errors', 'skipped')}
+          samples = 0
+          for report in reports:
+              suite = ET.parse(report).getroot()
+              for key in totals:
+                  totals[key] += int(suite.get(key, '0'))
+              for failure in suite.findall('.//failure') + suite.findall('.//error'):
+                  if samples < 2:
+                      print(f'Failure detail from {report.name}:')
+                      print((failure.text or failure.get('message', ''))[:16000])
+                      samples += 1
+          print({'report_files': len(reports), **totals})
+          if not reports:
+              print('No JUnit XML was written; inspect the earlier build step.')
+          PY
